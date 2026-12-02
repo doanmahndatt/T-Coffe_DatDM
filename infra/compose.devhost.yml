@@ -1,0 +1,20 @@
+# Sprint 0–6: run the staging stack on the dev machine with the resources of the target VPS
+# (2 vCPU / 4 GB, see SRS 10.4 and Review 6.7), so performance seen here is representative.
+#   docker compose -p tcoffee-staging --env-file infra/env/staging.env \
+#     -f infra/compose.yml -f infra/compose.devhost.yml up -d --build
+# Totals: 2.0 CPU, ~2.9 GB for containers; the rest of the 4 GB is left for the OS as on a VPS.
+# Not used on the VPS from Sprint 7: there the host itself is the limit.
+
+services:
+  app:
+    cpus: 1.0
+    mem_limit: 1536m
+  db:
+    cpus: 0.75
+    mem_limit: 1024m
+  cloudflared:
+    cpus: 0.125
+    mem_limit: 128m
+  backup:
+    cpus: 0.125
+    mem_limit: 256m

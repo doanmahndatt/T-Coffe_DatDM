@@ -1,0 +1,25 @@
+{
+  "name": "@tcoffee/fe",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Ứng dụng Next.js: giao diện khách/STAFF/OWNER/màn bar và API route (mỏng, gọi sang @tcoffee/be)",
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "next build",
+    "start": "next start --port 3000",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "echo \"(fe) no unit tests yet\""
+  },
+  "dependencies": {
+    "@tcoffee/be": "workspace:*",
+    "@tcoffee/db": "workspace:*",
+    "next": "15.5.29",
+    "react": "19.1.10",
+    "react-dom": "19.1.10"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.2.3"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "@tcoffee/be",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Nghiệp vụ T-Coffee: domain thuần (lib/domain theo SRS 10.5), service, tích hợp ngoài",
+  "exports": {
+    "./domain": "./src/domain/index.ts",
+    "./infra/logger": "./src/infra/logger.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@date-fns/tz": "1.5.0",
+    "date-fns": "4.4.0",
+    "pino": "10.4.0"
+  },
+  "devDependencies": {
+    "vitest": "5.1.2"
+  }
+}

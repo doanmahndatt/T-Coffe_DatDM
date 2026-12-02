@@ -1,0 +1,6 @@
+packages:
+  - 'src/*'
+
+# esbuild (used by drizzle-kit, vitest) installs its native binary in a postinstall script.
+allowBuilds:
+  esbuild: true

@@ -1,0 +1,33 @@
+{
+  "name": "t-coffee",
+  "private": true,
+  "description": "T-Coffee — hệ thống quản lý và bán hàng (SRS v1.3)",
+  "packageManager": "pnpm@11.4.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @tcoffee/fe dev",
+    "build": "pnpm --filter @tcoffee/fe build",
+    "start": "pnpm --filter @tcoffee/fe start",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "db:up": "docker compose -f infra/compose.dev.yml up -d",
+    "db:down": "docker compose -f infra/compose.dev.yml down",
+    "db:generate": "pnpm --filter @tcoffee/db generate",
+    "db:migrate": "pnpm --filter @tcoffee/db migrate",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "@next/eslint-plugin-next": "15.5.29",
+    "@types/node": "24.19.4",
+    "eslint": "9.39.5",
+    "prettier": "3.10.1",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.74.0"
+  }
+}

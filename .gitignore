@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Environment & secrets — NEVER commit
+.env
+.env.*
+!.env.example
+infra/env/*.env
+!infra/env/*.env.example
+*.age
+age-key*.txt
+
+# Local tooling (third-party agent skills, not part of the product)
+skills/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*

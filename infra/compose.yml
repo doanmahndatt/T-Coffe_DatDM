@@ -1,0 +1,89 @@
+# One file, two isolated stacks (REQ-NFR-38, REQ-NFR-42). Sprint 0–6: only staging, on the dev
+# machine, add `-f infra/compose.devhost.yml`. From Sprint 7: both stacks on the same VPS:
+#   docker compose -p tcoffee-staging    --env-file infra/env/staging.env    -f infra/compose.yml up -d --build
+#   docker compose -p tcoffee-production --env-file infra/env/production.env -f infra/compose.yml up -d --build
+# Each project gets its own containers, network, DB volume, tunnel token, R2 prefix and SePay key.
+# No service publishes a port: the only way in is the Cloudflare Tunnel.
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: ${POSTGRES_DB:?}
+      TZ: UTC
+      PGTZ: UTC
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    networks: [internal]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    build: { context: .., dockerfile: infra/Dockerfile, target: migrate }
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [internal]
+    restart: 'no'
+
+  app:
+    build: { context: .., dockerfile: infra/Dockerfile, target: app }
+    image: tcoffee-app:${APP_VERSION:-dev}
+    restart: unless-stopped
+    environment:
+      APP_ENV: ${APP_ENV:?}
+      APP_VERSION: ${APP_VERSION:-dev}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      TZ: UTC
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    networks: [internal, edge]
+
+  cloudflared:
+    image: cloudflare/cloudflared:2025.11.1
+    restart: unless-stopped
+    # Remotely-managed tunnel: public hostname → http://app:3000 is configured in the Cloudflare dashboard.
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?}
+    depends_on: [app]
+    networks: [edge]
+
+  backup:
+    build: { context: backup }
+    restart: unless-stopped
+    environment:
+      PGHOST: db
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB}
+      BACKUP_PREFIX: ${APP_ENV}
+      BACKUP_AGE_RECIPIENT: ${BACKUP_AGE_RECIPIENT:?}
+      R2_BUCKET: ${R2_BACKUP_BUCKET:?}
+      RCLONE_CONFIG_R2_TYPE: s3
+      RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+      RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID:?}
+      RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:?}
+      RCLONE_CONFIG_R2_ENDPOINT: https://${R2_ACCOUNT_ID:?}.r2.cloudflarestorage.com
+      RCLONE_CONFIG_R2_NO_CHECK_BUCKET: 'true'
+      ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-}
+      TZ: UTC
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [internal, edge]
+
+networks:
+  internal:
+    internal: true # db + migrate have no internet access at all
+  edge: {}
+
+volumes:
+  dbdata: {}

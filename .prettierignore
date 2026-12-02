@@ -1,0 +1,9 @@
+node_modules
+.next
+coverage
+pnpm-lock.yaml
+skills
+docs
+AI_Role
+src/db/migrations
+*.md

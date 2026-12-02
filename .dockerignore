@@ -1,0 +1,11 @@
+.git
+**/node_modules
+**/.next
+**/coverage
+skills
+docs
+AI_Role
+.env
+.env.*
+infra/env
+*.md

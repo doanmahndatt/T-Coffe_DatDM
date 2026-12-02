@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      TZ: UTC
+      DATABASE_URL: postgres://tcoffee:tcoffee@localhost:5432/tcoffee
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: tcoffee
+          POSTGRES_PASSWORD: tcoffee
+          POSTGRES_DB: tcoffee
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U tcoffee" --health-interval 5s --health-timeout 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      # Business-date logic must not depend on the machine time zone (REQ-NFR-40).
+      - run: TZ=Asia/Ho_Chi_Minh pnpm --filter @tcoffee/be test
+      - name: Migrations apply cleanly and are idempotent
+        run: pnpm db:migrate && pnpm db:migrate
+      - name: Schema and migrations are in sync
+        run: |
+          pnpm --filter @tcoffee/db exec drizzle-kit generate --name ci_drift_check
+          git diff --exit-code -- src/db/migrations || (echo "::error::Schema changed without a committed migration" && exit 1)
+      - run: pnpm build
+
+  docker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    needs: check
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f infra/Dockerfile --target app -t tcoffee-app:ci .
+      - run: docker build -f infra/Dockerfile --target migrate -t tcoffee-migrate:ci .
+      - run: docker build -t tcoffee-backup:ci infra/backup

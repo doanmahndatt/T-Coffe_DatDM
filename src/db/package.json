@@ -1,0 +1,25 @@
+{
+  "name": "@tcoffee/db",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Schema, migration và kết nối PostgreSQL (SRS v1.3 mục 8)",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema": "./src/schema/index.ts"
+  },
+  "scripts": {
+    "generate": "drizzle-kit generate",
+    "migrate": "node --env-file-if-exists=../../.env scripts/migrate.mjs",
+    "studio": "drizzle-kit studio",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "echo \"(db) no unit tests yet\""
+  },
+  "dependencies": {
+    "drizzle-orm": "0.45.4",
+    "postgres": "3.4.10"
+  },
+  "devDependencies": {
+    "drizzle-kit": "0.31.11"
+  }
+}
