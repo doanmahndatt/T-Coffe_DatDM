@@ -22,20 +22,19 @@ export function businessDateForShiftOpenedAt(openedAt: Date): BusinessDate {
   return vnCalendarDate(openedAt);
 }
 
+/** UTC instant of 00:00 VN at the start of a VN calendar date. */
+export function vnDayStart(date: BusinessDate): Date {
+  assertBusinessDate(date);
+  const d = parseISO(date);
+  return new Date(
+    new TZDate(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, SHOP_TIME_ZONE).getTime(),
+  );
+}
+
 /** UTC instant of 00:00 VN on the day after `businessDate` — the automatic sale-lock moment (REQ-SHF-04). */
 export function saleLockInstant(businessDate: BusinessDate): Date {
   assertBusinessDate(businessDate);
-  const nextDay = addDays(parseISO(businessDate), 1);
-  const midnightVn = new TZDate(
-    nextDay.getFullYear(),
-    nextDay.getMonth(),
-    nextDay.getDate(),
-    0,
-    0,
-    0,
-    SHOP_TIME_ZONE,
-  );
-  return new Date(midnightVn.getTime());
+  return vnDayStart(format(addDays(parseISO(businessDate), 1), 'yyyy-MM-dd'));
 }
 
 /** REQ-SHF-04: an OPEN shift whose business date is before today (VN) must be locked immediately. */

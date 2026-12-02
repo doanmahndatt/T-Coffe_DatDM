@@ -200,9 +200,9 @@ VI. NGỮ CẢNH DỰ ÁN T-COFFEE (ƯU TIÊN HƠN CÁC MỤC TRÊN KHI MÂU THU
 Cập nhật 02/12/2026. Mục này cho biết dự án đang ở đâu để Claude không làm lại các bước đã xong.
 
 1. Tài liệu nguồn (đọc trước khi làm bất cứ việc gì)
-* docs/Hệ thống quản lý và bán hàng T-Coffee — Thiết kế v1.3.md — SRS hiện hành, nguồn sự thật duy nhất: 10 INV, 7 module, 9 state machine + luật song song, 42 NFR, 37 AC, lộ trình 8 sprint (mục 10.4).
-* docs/Kế hoạch kiểm thử thanh toán.md — bắt buộc cho mọi thay đổi chạm vào thanh toán.
-* docs/Dữ liệu đầu vào theo sprint.md — dữ liệu vận hành chủ quán cung cấp.
+* docs/SRS/Hệ thống quản lý và bán hàng T-Coffee — Thiết kế v1.3.md — SRS hiện hành, nguồn sự thật duy nhất: 10 INV, 7 module, 9 state machine + luật song song, 42 NFR, 37 AC, lộ trình 8 sprint (mục 10.4).
+* docs/Checklist/Kế hoạch kiểm thử thanh toán.md — bắt buộc cho mọi thay đổi chạm vào thanh toán.
+* docs/Checklist/Dữ liệu đầu vào theo sprint.md — dữ liệu vận hành chủ quán cung cấp.
 * AI_Role/claude_RoleBA.md mục 10 — các quyết định đã chốt, không mở lại.
 * AI_Role/claude_RoleQA.md — tiêu chí QA dùng để nghiệm thu từng sprint.
 

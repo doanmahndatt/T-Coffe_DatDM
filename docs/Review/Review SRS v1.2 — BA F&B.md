@@ -240,12 +240,12 @@ BA không tự quyết các câu dưới đây (mục 9 RoleBA).
 | 02/12/2026 | Q11 | **C** — OWNER và STAFF đều dùng **điện thoại riêng**; giao diện khác nhau theo role. | Phát sinh R-42 (thông báo khi tắt màn hình) và thay đổi tiền đề của S-11. Xem X3, X4. | Chờ X3, X4 |
 | 02/12/2026 | Q12 | **B** — hủy món đã pha phải có OWNER duyệt. | Nguy cơ làm sống lại chuỗi kẹt I-09. Xem X2. | Chờ X2 |
 | 02/12/2026 | 17 gói | **Duyệt toàn bộ** S-01…S-19 (trừ S-12 đã bỏ, S-15 đã gộp). | S-05, S-07, S-11, S-16 điều chỉnh theo Q4, Q11, Q12. | Đã chốt |
-| 02/12/2026 | Dữ liệu | Trả lời theo từng sprint, không trả lời sớm. | Danh sách tách thành file `docs/Dữ liệu đầu vào theo sprint.md`. | Đã chốt |
+| 02/12/2026 | Dữ liệu | Trả lời theo từng sprint, không trả lời sớm. | Danh sách tách thành file `docs/Checklist/Dữ liệu đầu vào theo sprint.md`. | Đã chốt |
 | 02/12/2026 | X1 | **Bỏ hẳn giảm giá với mọi role**; giảm giá cho khách thân thiết làm ở v2.0. | SRS v1.3: REQ-PAY-08 thành "không có giảm giá", bill chỉ còn `total_amount`, net sales = gross − hoàn tiền. D-13, D-14 hủy. | Đã chốt |
 | 02/12/2026 | X2 | Đồng ý "hủy tạm, OWNER duyệt sau". | REQ-ORD-10, REQ-ORD-11, OrderItem thêm VOID_PENDING / VOID_REJECTED. | Đã chốt |
 | 02/12/2026 | X3 | Dùng **màn bar cố định**; ngân sách thiết bị chờ chủ quán duyệt. | Không làm Web Push. Mọi trình duyệt kích hoạt được làm màn bar, nên ngân sách không chặn code. S-16 về lại 1 ngày công. | Chờ ngân sách (trước Sprint 4). PO sẽ đề xuất tablet tầm trung, yêu cầu always-on display; đặc tả ở SRS v1.3 mục 10.6 |
 | 02/12/2026 | X4 | Đồng ý thu hồi đăng nhập thay cho S-11. | REQ-ACC-03, `token_version`. | Đã chốt |
-| 02/12/2026 | SRS | **Đã phát hành SRS v1.3**: `docs/Hệ thống quản lý và bán hàng T-Coffee — Thiết kế v1.3.md`. | Review này đóng lại; mọi thay đổi sau đi vào SRS. | Đã chốt |
+| 02/12/2026 | SRS | **Đã phát hành SRS v1.3**: `docs/SRS/Hệ thống quản lý và bán hàng T-Coffee — Thiết kế v1.3.md`. | Review này đóng lại; mọi thay đổi sau đi vào SRS. | Đã chốt |
 
 ---
 

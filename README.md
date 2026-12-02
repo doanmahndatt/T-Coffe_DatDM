@@ -2,7 +2,7 @@
 
 Hệ thống gọi món tại bàn qua QR, thanh toán tiền mặt / chuyển khoản (SePay + VietQR) và quản lý doanh thu cho một quán cà phê nhỏ.
 
-- Đặc tả: [`docs/Hệ thống quản lý và bán hàng T-Coffee — Thiết kế v1.3.md`](docs/)
+- Đặc tả: [`docs/SRS/Hệ thống quản lý và bán hàng T-Coffee — Thiết kế v1.3.md`](docs/SRS/)
 - Quy tắc cho AI agent: [`CLAUDE.md`](CLAUDE.md), [`AI_Role/`](AI_Role/)
 - Hạ tầng và vận hành: [`infra/README.md`](infra/README.md)
 
@@ -14,8 +14,9 @@ Yêu cầu: Node 24, pnpm 11, Docker.
 pnpm install
 cp .env.example .env
 pnpm db:up && pnpm db:migrate
-pnpm dev            # http://localhost:3000/api/health
-pnpm check          # format + lint + typecheck + test
+pnpm db:create-owner   # tài khoản chủ quán đầu tiên (nhập ẩn mật khẩu, PIN)
+pnpm dev            # http://localhost:3000 → đăng nhập; /api/health
+pnpm check          # format + lint + typecheck + test (test tích hợp chạy trên DB <tên>_test, cần db:up)
 ```
 
 ## Cấu trúc

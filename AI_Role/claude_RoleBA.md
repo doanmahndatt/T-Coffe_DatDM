@@ -308,7 +308,7 @@ Cập nhật mục này mỗi khi có quyết định mới. Mọi review T-Coff
 | Real-time | **SSE trên một VPS + Docker Compose** — không WebSocket/Socket.IO, không Redis |
 | Thanh toán | SePay webhook + VietQR **đúng số tiền**. Khách bấm "Thanh toán" trên điện thoại rồi chọn **Tiền mặt** (STAFF ra bàn thu, thối từ két) hoặc **Chuyển khoản** (QR trên điện thoại khách, 15 phút, tự ẩn khi SePay xác nhận, màn bar báo thành công). Xử lý CK thiếu/thừa giữ lại làm lưới an toàn. **Mã thanh toán theo phiên bàn** (`TCF` + mã bàn + 4 ký tự). Bill có **một phương thức đã chọn**; **chỉ khách** chọn/đổi bằng nút "Đổi phương thức", STAFF/OWNER không chọn hay đổi được, **không có ngoại lệ** (mọi phiên đi qua điện thoại khách). Bill đủ tiền **tự đóng**, bàn "đang dọn" → STAFF bấm "Đã dọn" → bàn trống. **Xác nhận CK thủ công chỉ OWNER** trên màn quản trị: STAFF chụp giao dịch trên điện thoại khách, đưa OWNER xem, OWNER đối chiếu rồi xác nhận |
 | Quy mô | ≤100 khách đồng thời, tối đa 40 bàn, một trạm pha chế |
-| Tài liệu hiện hành | **SRS v1.3** (02/12/2026, có bổ sung vòng cuối) — 10 INV, 9 state machine + luật song song (6.10), 42 NFR, 37 AC. Thay thế v1.2. Nguồn thay đổi: `docs/Review SRS v1.2 — BA F&B.md` và `docs/Review SRS v1.3 — vòng cuối trước Sprint 0.md`. Kiểm thử thanh toán: `docs/Kế hoạch kiểm thử thanh toán.md` |
+| Tài liệu hiện hành | **SRS v1.3** (02/12/2026, có bổ sung vòng cuối) — 10 INV, 9 state machine + luật song song (6.10), 42 NFR, 39 AC. Thay thế v1.2. Nguồn thay đổi: `docs/Review/Review SRS v1.2 — BA F&B.md` và `docs/Review/Review SRS v1.3 — vòng cuối trước Sprint 0.md`. Kiểm thử thanh toán: `docs/Checklist/Kế hoạch kiểm thử thanh toán.md` |
 | Giảm giá | **Không có ở v1.0, với mọi role** (không tặng món, không hóa đơn 0đ). Giảm giá sẽ thiết kế ở **v2.0** cùng chương trình khách thân thiết. v1.0 tập trung chạy thông luồng theo SRS v1.3 |
 | Màn bar | **Tablet Android tầm trung, always-on display**, cắm sạc cố định ở quầy pha chế; là **kênh báo hiệu chính** (đơn mới, phiên chờ duyệt, gọi nhân viên, gọi thanh toán). Bất kỳ trình duyệt nào được OWNER kích hoạt. Không làm Web Push: **chủ quán luôn đứng ở quầy pha chế** nên tablet là đủ. Ngân sách tablet chờ chủ quán duyệt (D-16) |
 | Thu hồi đăng nhập | Vô hiệu tài khoản là đăng xuất ngay trên mọi máy (`token_version`) |
@@ -319,12 +319,14 @@ Cập nhật mục này mỗi khi có quyết định mới. Mọi review T-Coff
 | Hóa đơn điện tử | **Ngoài phạm vi.** Doanh thu < 1 tỷ/năm; không làm móc nối trước. Xem lại nếu doanh thu trung bình vượt ~2,74 triệu/ngày |
 | Hoàn tiền | Ghi vào **ngày thực hiện hoàn**, cho hoàn một phần số tiền. Chỉ OWNER |
 | Tiền CK thừa | **Chỉ OWNER** hoàn. STAFF không chi tiền thừa từ két |
-| Mang về | Bán qua **bàn ảo "Quầy"**, không làm module mang về |
+| Mang về | Bán qua **bàn ảo "Quầy"**, không làm module mang về. **QR dán tại quầy**, khách quét và gọi món trên điện thoại, vẫn chờ duyệt; không có thao tác STAFF mở phiên trực tiếp (REQ-TBL-11 đã bỏ) |
+| Đăng nhập nội bộ | SĐT + password (≥ 8 ký tự) trên mọi máy; **PIN 4 số tự chọn chỉ trên máy đã tin cậy**. Lần đầu bắt buộc đổi password tạm và tự đặt PIN. "Đăng xuất mọi thiết bị" cho OWNER và chính chủ; chặn khóa OWNER cuối cùng |
+| Khách v1.0 | **Không đăng nhập, không tài khoản.** v2.0 mới có tài khoản khách và tích điểm |
 | Duyệt phiên | **Luôn duyệt tay**; khách xem menu và bỏ giỏ trong lúc chờ; thiết bị thứ hai vào phiên bằng mã bàn 4 số |
 | Tài khoản ngân hàng | **Tài khoản riêng cho quán** |
 | Thiết bị | **OWNER và STAFF dùng điện thoại riêng**, UI theo role. Không có máy dùng chung |
 | Hủy món đã pha | **Hủy tạm, OWNER duyệt sau**: món rời bill ngay, không chặn phiên hay kết ca; OWNER duyệt (hao hụt) hoặc từ chối (ghi tên STAFF) |
-| Dữ liệu vận hành | Chủ quán trả lời **theo từng sprint**, không trả lời sớm. Danh sách ở `docs/Dữ liệu đầu vào theo sprint.md` |
+| Dữ liệu vận hành | Chủ quán trả lời **theo từng sprint**, không trả lời sớm. Danh sách ở `docs/Checklist/Dữ liệu đầu vào theo sprint.md` |
 
 ### Chủ quán đã loại bỏ — không đề xuất lại
 
@@ -342,7 +344,7 @@ Dashboard OWNER real-time truy cập từ xa · cache read-only cho STAFF khi m�
 
 **Hỏi ở phase UI/UX:** danh sách màn hình theo từng role. PO sẽ tra cứu các hệ thống tương tự rồi quyết định; không tự đề xuất trước phase này.
 
-**Dữ liệu vận hành:** theo `docs/Dữ liệu đầu vào theo sprint.md`. Chỉ hỏi khi bắt đầu đúng sprint, không hỏi trước.
+**Dữ liệu vận hành:** theo `docs/Checklist/Dữ liệu đầu vào theo sprint.md`. Chỉ hỏi khi bắt đầu đúng sprint, không hỏi trước.
 
 ---
 

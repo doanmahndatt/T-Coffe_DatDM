@@ -4,9 +4,10 @@
 
 ## Nguồn sự thật
 
-- **SRS v1.3:** `docs/Hệ thống quản lý và bán hàng T-Coffee — Thiết kế v1.3.md`. Mọi việc gắn REQ-ID và AC. SRS thiếu hoặc mâu thuẫn thì dừng lại và báo, không tự quyết.
-- Lộ trình sprint: SRS mục 10.4. Dữ liệu chủ quán: `docs/Dữ liệu đầu vào theo sprint.md` (chỉ hỏi đầu đúng sprint).
-- Thanh toán: mọi thay đổi phải qua `docs/Kế hoạch kiểm thử thanh toán.md` trên staging.
+- **SRS v1.3:** `docs/SRS/Hệ thống quản lý và bán hàng T-Coffee — Thiết kế v1.3.md`. Mọi việc gắn REQ-ID và AC. SRS thiếu hoặc mâu thuẫn thì dừng lại và báo, không tự quyết.
+- Màn hình: `docs/UIUX/UIUX_Screen-Checklist.md` (mã S-xx, O-xx, G-xx; checklist nghiệm thu giao diện mục 7).
+- Lộ trình sprint: SRS mục 10.4. Dữ liệu chủ quán: `docs/Checklist/Dữ liệu đầu vào theo sprint.md` (chỉ hỏi đầu đúng sprint).
+- Thanh toán: mọi thay đổi phải qua `docs/Checklist/Kế hoạch kiểm thử thanh toán.md` trên staging.
 
 ## Cấu trúc
 
@@ -23,7 +24,8 @@
 pnpm install
 pnpm db:up && pnpm db:migrate   # PostgreSQL local ở cổng 5433
 pnpm dev                        # http://localhost:3000, /api/health
-pnpm check                      # format + lint + typecheck + test (phải xanh trước khi commit)
+pnpm db:create-owner            # tạo OWNER đầu tiên (hỏi tên, SĐT, mật khẩu, PIN; chỉ chạy khi chưa có OWNER)
+pnpm check                      # format + lint + typecheck + test (phải xanh trước khi commit; test tích hợp cần pnpm db:up)
 pnpm db:generate                # sau khi sửa schema; commit cả file migration
 ```
 

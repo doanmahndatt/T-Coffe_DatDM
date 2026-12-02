@@ -165,3 +165,31 @@ PO thấy thuê VPS ngay từ Sprint 0 tốn chi phí khi đang dev, nên mở l
 Quy tắc git: một nhánh `main`, chỉ commit cuối mỗi sprint sau khi cập nhật hết tài liệu liên quan.
 
 Đã áp dụng: SRS 0.6, mục 2 (hạ tầng, triển khai), REQ-NFR-42, 10.4 (Sprint 0, Sprint 7); `Dữ liệu đầu vào theo sprint.md` (D-01, D-02); `Kế hoạch kiểm thử thanh toán.md` mục 2; RoleBA mục 10; RoleDev mục VI; RoleQA Sprint 0 và 7; `CLAUDE.md`; `infra/README.md`.
+
+### 6.8. PO chốt đầu Sprint 1 (02/12/2026)
+
+| Mục | PO trả lời | Áp dụng |
+| --- | --- | --- |
+| D-04 | OWNER đầu tiên do PO tự chạy lệnh trên máy; STAFF do OWNER thêm ở tab quản lý tài khoản. Khách v1.0 không đăng nhập; v2.0 có tài khoản khách và tích điểm | REQ-ACC-01, 10.1; `Dữ liệu đầu vào theo sprint.md` D-04 |
+| Màn hình Sprint 1 | Theo `docs/UIUX/UIUX_Screen-Checklist.md` | S-01, S-02, O-08, O-09, O-14. Checklist được BA cập nhật lên v1.3 |
+| Mật khẩu, PIN | Mật khẩu ≥ 8 ký tự; PIN 4 số tự chọn; **đăng nhập bằng PIN chỉ trên máy đã tin cậy** | Mục 3.3, REQ-ACC-01, REQ-ACC-06, bảng `trusted_devices`, AC-38 |
+| Đăng xuất mọi thiết bị | OWNER cho mọi tài khoản, mỗi người cho chính mình; chặn khóa OWNER cuối cùng | REQ-ACC-03, REQ-ACC-07, RBAC, AC-39 |
+| Bàn Quầy (mục 6.6) | **Phương án A:** dán QR ở quầy, mọi khách gọi món qua điện thoại, vẫn duyệt tay | Bỏ REQ-TBL-11 và dòng RBAC "mở phiên trực tiếp"; sửa thuật ngữ, REQ-TBL-01, bảng 6.1, AC-30. Phát sinh câu hỏi Sprint 3: nhiều khách mang về cùng lúc (10.3), BA đề xuất mỗi bàn Quầy một QR |
+| Phiên khách | Giữ nguyên SRS: quét QR → duyệt → gọi món → thanh toán → đang dọn → đã dọn | Không đổi |
+
+### 6.9. Cách hiểu khi triển khai Sprint 1 (PO duyệt cả 8 điểm, 02/12/2026)
+
+**PO kiểm thử trên staging, điện thoại thật (02/12/2026): pass.** OWNER đầu tiên tạo bằng lệnh; đăng nhập OWNER; thêm STAFF; STAFF đăng nhập máy khác, đổi mật khẩu tạm và đặt PIN; đăng xuất rồi vào lại bằng PIN; OWNER "Đăng xuất mọi thiết bị" cho STAFF thì máy STAFF văng ra (AC-38); OWNER tự vô hiệu chính mình bị chặn (AC-39); xem nhật ký (O-14).
+
+SRS không nói rõ các điểm dưới đây. Dev làm theo cách hiểu ở cột giữa; PO đã duyệt toàn bộ. Các sprint sau áp dụng đúng như vậy (I-6: gắn `pinGuard` cho API ca và thu tiền).
+
+| # | Điểm | Cách đã làm | Lý do |
+| --- | --- | --- | --- |
+| I-1 | INV-08 cho các API đăng nhập | Đăng nhập, đăng nhập PIN, thiết lập lần đầu, mở khóa PIN, đăng xuất, "đăng xuất mọi thiết bị" của chính mình, tự đổi mật khẩu/PIN **không** đòi `Idempotency-Key`. Mọi thao tác nghiệp vụ (tài khoản, cài đặt, sau này đơn, tiền) bắt buộc có | Các API này chỉ đổi phiên của chính người gọi, gửi lại không sinh dữ liệu trùng; response mang cookie mới nên không thể "phát lại" từ bảng `idempotency_keys` |
+| I-2 | Lọc nhật ký theo ngày (O-14, REQ-LOG-04) | Theo **ngày lịch VN** của `created_at` | Dòng nhật ký không gắn ca nên không có business date (INV-09 chỉ áp cho Order, Bill, Refund, Payment) |
+| I-3 | Quyền đổi cài đặt (ngưỡng chênh lệch quỹ, thời gian chờ…) | Chỉ OWNER | Bảng RBAC 3.2 không có dòng riêng; O-17 là màn OWNER |
+| I-4 | OWNER đổi vai trò một tài khoản | Tài khoản đó bị đăng xuất mọi thiết bị (token_version + 1) | O-09 ghi "đổi vai trò ảnh hưởng quyền chạm tiền"; đăng xuất buộc quyền mới áp dụng ngay |
+| I-5 | OWNER "đặt lại PIN" khi người đó đang đăng nhập | Phiên hiện tại bị chuyển sang màn đặt PIN mới ngay, không đợi lần đăng nhập password kế tiếp | Không để một phiên chạy tiếp khi không còn PIN mở khóa (S-02) |
+| I-6 | PIN lock phía server | Cơ chế đã có và được test (`pinGuard`), áp vào API ca (Sprint 3) và thu tiền (Sprint 5) khi các API đó ra đời. Các API khác không bị khóa | SRS 3.3: chỉ màn thu tiền và màn ca. Mục RoleQA "Màn bar không bị PIN lock" kiểm ở Sprint 4 |
+| I-7 | Đếm sai PIN ở màn khóa (S-02) | Đếm riêng theo từng phiên, 5 lần thì phiên kết thúc, phải nhập password; **không** cộng vào bộ đếm khóa tài khoản REQ-ACC-04 | 3.3 tách "sai 5 lần → password" khỏi REQ-ACC-04; người đang cầm máy đã đăng nhập hợp lệ |
+| I-8 | Giới hạn tốc độ đăng nhập (REQ-NFR-15) | 10 lần/phút theo tài khoản và 60 lần/phút theo IP thật (`CF-Connecting-IP`) | Cả quán chung một IP, nên giới hạn theo IP để rộng, giới hạn chặt theo tài khoản |

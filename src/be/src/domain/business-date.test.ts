@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   businessDateForShiftOpenedAt,
   saleLockInstant,
+  vnDayStart,
   shouldAutoLock,
   vnCalendarDate,
 } from './business-date';
@@ -46,5 +47,12 @@ describe('automatic sale lock at 00:00 VN (REQ-SHF-04, AC-16)', () => {
   });
   it('rejects malformed business dates', () => {
     expect(() => saleLockInstant('30/11/2026')).toThrow();
+  });
+});
+
+describe('vnDayStart', () => {
+  it('is 00:00 VN = 17:00 UTC of the previous day', () => {
+    expect(vnDayStart('2026-12-02').toISOString()).toBe('2026-12-01T17:00:00.000Z');
+    expect(vnDayStart('2027-01-01').toISOString()).toBe('2026-12-31T17:00:00.000Z');
   });
 });

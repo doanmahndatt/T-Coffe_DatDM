@@ -9,7 +9,20 @@ export const logger = pino({
   base: { app: 't-coffee', env: process.env.APP_ENV ?? 'local' },
   timestamp: pino.stdTimeFunctions.isoTime,
   redact: {
-    paths: ['req.headers.authorization', '*.password', '*.pin', '*.apiKey', '*.token'],
+    paths: [
+      'req.headers.authorization',
+      'req.headers.cookie',
+      ...[
+        'password',
+        'newPassword',
+        'currentPassword',
+        'temporaryPassword',
+        'pin',
+        'newPin',
+        'apiKey',
+        'token',
+      ].flatMap((k) => [k, `*.${k}`]),
+    ],
     censor: '[redacted]',
   },
 });

@@ -5,8 +5,11 @@
   "type": "module",
   "description": "Nghiệp vụ T-Coffee: domain thuần (lib/domain theo SRS 10.5), service, tích hợp ngoài",
   "exports": {
+    "./api": "./src/api/index.ts",
     "./domain": "./src/domain/index.ts",
-    "./infra/logger": "./src/infra/logger.ts"
+    "./services": "./src/services/index.ts",
+    "./infra/logger": "./src/infra/logger.ts",
+    "./infra/session-token": "./src/infra/session-token.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
@@ -15,10 +18,16 @@
   },
   "dependencies": {
     "@date-fns/tz": "1.5.0",
+    "@node-rs/argon2": "2.2.2",
+    "@tcoffee/db": "workspace:*",
     "date-fns": "4.4.0",
-    "pino": "10.4.0"
+    "drizzle-orm": "0.45.4",
+    "jose": "6.2.17",
+    "pino": "10.4.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
+    "postgres": "3.4.10",
     "vitest": "5.1.2"
   }
 }

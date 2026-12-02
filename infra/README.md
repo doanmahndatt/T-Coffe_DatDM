@@ -83,6 +83,30 @@ AGE_IDENTITY=./age-key.txt TARGET_URL=postgres://user:pass@host:5432/empty_db R2
 
 Ghi biên bản: thời điểm bản backup, thời gian khôi phục (mục tiêu ≤ 2 giờ), số liệu đối chiếu.
 
+### Tài khoản OWNER đầu tiên (REQ-ACC-01)
+
+Tạo bằng lệnh trên máy chạy stack, không có API. Lệnh chỉ chạy khi chưa có OWNER nào đang hoạt động, hỏi họ tên, SĐT, mật khẩu (≥ 8 ký tự) và PIN 4 số (nhập ẩn, mỗi thứ hai lần), ghi audit `ACCOUNT_CREATE` với actor `SYSTEM`. Các tài khoản sau do OWNER thêm ở màn "Tài khoản" (O-08).
+
+```bash
+docker compose -p tcoffee-staging --env-file infra/env/staging.env   -f infra/compose.yml -f infra/compose.devhost.yml run --rm -it migrate node src/db/scripts/create-owner.mjs
+```
+
+PowerShell (Windows, máy dev): chạy từ thư mục gốc repo, xuống dòng bằng backtick thay cho `\`:
+
+```powershell
+docker compose -p tcoffee-staging --env-file infra/env/staging.env `
+  -f infra/compose.yml -f infra/compose.devhost.yml `
+  run --rm -it migrate node src/db/scripts/create-owner.mjs
+```
+
+Cần terminal tương tác (`-it`). Khi gõ mật khẩu và PIN màn hình không hiện ký tự, đó là chủ ý.
+
+Trên VPS bỏ `-f infra/compose.devhost.yml`; production đổi `-p` và `--env-file`.
+
+### Khóa phiên đăng nhập
+
+`AUTH_JWT_SECRET` (≥ 32 ký tự ngẫu nhiên, mỗi stack một giá trị, tạo bằng `openssl rand -base64 48`). Đổi khóa này thì mọi người bị đăng xuất; máy đã tin cậy vẫn đăng nhập PIN được vì khóa thiết bị lưu ở DB.
+
 ### Nguyên tắc
 
 - Migration chỉ đi xuôi và phải tương thích ngược (REQ-NFR-34). Cần quay lại thì deploy bản code cũ; dữ liệu hỏng thì khôi phục từ backup.

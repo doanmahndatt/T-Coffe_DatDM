@@ -13,9 +13,11 @@
     "migrate": "node --env-file-if-exists=../../.env scripts/migrate.mjs",
     "studio": "drizzle-kit studio",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "echo \"(db) no unit tests yet\""
+    "test": "echo \"(db) no unit tests yet\"",
+    "create-owner": "node --env-file-if-exists=../../.env scripts/create-owner.mjs"
   },
   "dependencies": {
+    "@node-rs/argon2": "2.2.2",
     "drizzle-orm": "0.45.4",
     "postgres": "3.4.10"
   },

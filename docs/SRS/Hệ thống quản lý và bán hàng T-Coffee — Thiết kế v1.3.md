@@ -89,6 +89,8 @@ Nguồn: `Review SRS v1.3 — vòng cuối trước Sprint 0.md` và luồng tha
 | Kết ca | **Chỉ OWNER** bấm "Xác nhận kết ca" (đếm két + đối chiếu CK trong một thao tác); bỏ blind count của STAFF; STAFF không thấy số tiền tổng nào | V1 (PO), F10, F16 |
 | Dọn bàn | Bàn "đang dọn" nổi bật; STAFF bấm "Đã dọn" thì bàn về trống | P-C (PO) |
 | Thêm AC | AC-33…AC-37 | — |
+| Bàn Quầy | Bỏ REQ-TBL-11 (STAFF mở phiên trực tiếp). Bàn Quầy có QR dán tại quầy; mọi khách, kể cả mang về, quét QR và gọi món trên điện thoại, phiên vẫn chờ duyệt | Review 6.8 (PO) |
+| Đăng nhập | Hai cách: SĐT + mật khẩu (mọi máy) và PIN 4 số tự chọn (chỉ trên **máy đã tin cậy**). Mật khẩu ≥ 8 ký tự; lần đầu đăng nhập phải đổi mật khẩu tạm và tự đặt PIN. "Đăng xuất mọi thiết bị" cho OWNER và chính chủ; chặn vô hiệu/hạ quyền OWNER cuối cùng. Thêm AC-38, AC-39 | Review 6.8 (PO) |
 | Lộ trình hạ tầng | Staging chạy trên máy dev + Cloudflare named tunnel tới Sprint 6; thuê VPS cho staging + production từ Sprint 7 (D-01 dời sang Sprint 7); tên miền (D-02) cần chậm nhất trước Sprint 4 | Review 6.7 (PO) |
 
 ---
@@ -108,7 +110,7 @@ T-Coffee là hệ thống bán hàng và quản lý vận hành cho **một quá
 
 ### 1.2. Phạm vi MVP
 
-**Trong phạm vi:** bán tại chỗ qua QR bàn; **bán tại quầy và mang về qua bàn ảo "Quầy"**; quản lý thực đơn; bàn, phiên bàn, **chuyển phiên sang bàn trống**; đơn hàng và màn bar (KDS); hóa đơn, thanh toán tiền mặt và chuyển khoản tự động (SePay/VietQR); ca làm việc (một ca/ngày) và đối soát tiền mặt; tài khoản, phân quyền, nhật ký thao tác; báo cáo doanh thu theo ngày/tháng/quý/năm; dashboard OWNER real-time; danh sách kiểm soát cho OWNER.
+**Trong phạm vi:** bán tại chỗ qua QR bàn; **bán tại quầy và mang về qua bàn ảo "Quầy" (khách quét QR dán tại quầy)**; quản lý thực đơn; bàn, phiên bàn, **chuyển phiên sang bàn trống**; đơn hàng và màn bar (KDS); hóa đơn, thanh toán tiền mặt và chuyển khoản tự động (SePay/VietQR); ca làm việc (một ca/ngày) và đối soát tiền mặt; tài khoản, phân quyền, nhật ký thao tác; báo cáo doanh thu theo ngày/tháng/quý/năm; dashboard OWNER real-time; danh sách kiểm soát cho OWNER.
 
 **Ngoài phạm vi MVP:** đặt trước, giao hàng, kho/BOM, Tcoin, combo/set menu, nhiều chi nhánh, in hóa đơn nhiệt, tách bill, ghép bàn, hóa đơn điện tử, chấm công, chia ca/giao ca, tặng món, **giảm giá dưới mọi hình thức** (để dành cho chương trình khách thân thiết ở v2.0). Hệ quả: không có hóa đơn 0đ chiêu đãi; khách được mời thì vẫn tính tiền bình thường, hoặc hủy món với lý do do chủ quán cấu hình.
 
@@ -135,7 +137,7 @@ T-Coffee là hệ thống bán hàng và quản lý vận hành cho **một quá
 | **Khóa bán** (LOCKED) | Ca ngừng nhận phiên và đơn mới, nhưng vẫn thu tiền, đóng bàn, ghi quỹ được. Vào trạng thái này khi STAFF/OWNER bấm "Ngừng nhận khách" hoặc tự động lúc 00:00 |
 | **Kết ca** | OWNER bấm **"Xác nhận kết ca"** sau khi tự kiểm tra tiền mặt trong két và tiền CK trong app ngân hàng. STAFF không kết ca và không thấy số tiền nào của ca |
 | **TableSession** (Phiên bàn) | Một lượt khách tại một bàn, từ lúc mở đến khi dọn bàn xong |
-| **Bàn ảo Quầy** | Bàn có `is_counter = true`, dùng cho khách mua tại quầy hoặc mang về. STAFF mở phiên trực tiếp, không qua QR, không cần duyệt |
+| **Bàn ảo Quầy** | Bàn có `is_counter = true`, dùng cho khách mua tại quầy hoặc mang về. QR dán tại quầy; khách quét, chờ duyệt và gọi món trên điện thoại như bàn thường (PO chốt 02/12/2026) |
 | **Guest device** (Thiết bị khách) | Một trình duyệt của khách đã tham gia phiên. Định danh bằng `device_id` (UUID). Thiết bị đầu tiên là **host** |
 | **Join code** (Mã bàn) | Mã 4 chữ số hiển thị trên mọi thiết bị trong phiên. Thiết bị mới muốn tham gia phiên đang mở phải nhập mã này |
 | **Bar device** (Màn bar) | Trình duyệt được OWNER kích hoạt làm màn bar. Chỉ xem đơn, đổi trạng thái món và nhận thông báo. Không có thao tác tiền |
@@ -165,8 +167,8 @@ T-Coffee là hệ thống bán hàng và quản lý vận hành cho **một quá
 
 | Actor | Loại | Xác thực | Ghi chú |
 | --- | --- | --- | --- |
-| OWNER | Người dùng nội bộ | **SĐT** + password + PIN | Điện thoại riêng. Mỗi người một tài khoản |
-| STAFF | Người dùng nội bộ | **SĐT** + password + PIN | Điện thoại riêng. Mỗi người một tài khoản |
+| OWNER | Người dùng nội bộ | **SĐT** + password, hoặc PIN trên máy đã tin cậy | Điện thoại riêng. Mỗi người một tài khoản |
+| STAFF | Người dùng nội bộ | **SĐT** + password, hoặc PIN trên máy đã tin cậy | Điện thoại riêng. Mỗi người một tài khoản |
 | BAR | Thiết bị | Token thiết bị do OWNER kích hoạt | Không phải người. Không thao tác tiền |
 | GUEST | Khách vãng lai | QR token + device token (JWT 4h) | Không tạo tài khoản |
 | SePay | Hệ thống ngoài | Header `Authorization: Apikey <key>` + IP whitelist | IP lấy từ `CF-Connecting-IP` |
@@ -181,7 +183,6 @@ T-Coffee là hệ thống bán hàng và quản lý vận hành cho **một quá
 | Bật/tắt còn hàng (sản phẩm, size, modifier) | ✓ | ✓ | — | — |
 | Archive danh mục | ✓ | — | — | — |
 | Duyệt / từ chối phiên bàn | ✓ | ✓ | — | — |
-| Mở phiên bàn trực tiếp (bàn Quầy, hoặc khách không có điện thoại) | ✓ | ✓ | — | — |
 | Gửi đơn | ✓ (hộ) | ✓ (hộ) | — | ✓ (phiên của mình) |
 | Chuyển phiên sang bàn trống | ✓ | ✓ | — | — |
 | Xem màn bar, đổi trạng thái món, xác nhận đã mang ra | ✓ | ✓ | ✓ | — |
@@ -202,6 +203,7 @@ T-Coffee là hệ thống bán hàng và quản lý vận hành cho **một quá
 | Xem dashboard, báo cáo doanh thu, danh sách kiểm soát | ✓ | — | — | — |
 | Xem số liệu vận hành ca (số đơn, số món, số bàn đang mở) | ✓ | ✓ | — | — |
 | Quản lý tài khoản, kích hoạt / thu hồi màn bar | ✓ | — | — | — |
+| Đổi mật khẩu, PIN của chính mình; "Đăng xuất mọi thiết bị" của chính mình | ✓ | ✓ | — | — |
 | Xem nhật ký thao tác | ✓ | — | — | — |
 | **Xóa đơn / bill / payment / ca / doanh thu** | **—** | **—** | **—** | **—** |
 
@@ -209,8 +211,14 @@ Dòng cuối là INV-03, không phải thiếu sót. STAFF **không xem bất k�
 
 ### 3.3. Phiên đăng nhập và bảo mật
 
+- **Hai cách đăng nhập (PO chốt 02/12/2026):**
+  - **SĐT + password:** dùng được trên mọi máy. Password ≥ 8 ký tự.
+  - **PIN 4 số do người dùng tự chọn:** chỉ dùng được trên **máy đã tin cậy**, tức máy đã đăng nhập thành công bằng password của chính tài khoản đó. Server cấp cho máy một khóa thiết bị (cookie `httpOnly`, chỉ lưu hash ở server), hạn 30 ngày, tự gia hạn khi dùng. Trên máy tin cậy, màn đăng nhập hiện các tài khoản đã nhớ; chọn tên rồi nhập PIN. Máy lạ không có lựa chọn PIN và API từ chối.
+  - Sai password và sai PIN cộng chung vào bộ đếm REQ-ACC-04.
+  - Khi `token_version` tăng (vô hiệu, "Đăng xuất mọi thiết bị", OWNER đặt lại mật khẩu), mọi máy tin cậy của tài khoản đó mất hiệu lực, phải đăng nhập lại bằng password.
+- **Lần đăng nhập đầu:** OWNER tạo tài khoản với password tạm. Lần đầu đăng nhập, người dùng bắt buộc đổi password và tự đặt PIN trước khi làm việc khác. OWNER "đặt lại PIN" thì PIN cũ bị xóa, người dùng tự đặt PIN mới ở lần đăng nhập password kế tiếp. OWNER không bao giờ biết PIN của người khác.
 - **OWNER / STAFF:** JWT hết hạn sau 8 giờ. Mỗi request kiểm tra `accounts.is_active` và `token_version`. OWNER vô hiệu tài khoản hoặc bấm "Đăng xuất mọi thiết bị" thì `token_version` tăng, và **request kế tiếp từ mọi thiết bị cũ bị từ chối 401**.
-- **PIN lock:** sau 15 phút không tương tác trên màn thu tiền hoặc ca, yêu cầu PIN 4 số. Sai 5 lần thì yêu cầu password đầy đủ.
+- **PIN lock:** sau 15 phút không tương tác trên màn thu tiền hoặc ca, yêu cầu PIN 4 số. Sai 5 lần thì yêu cầu password đầy đủ. PIN lock kiểm tra ở server, không chỉ ở giao diện.
 - **BAR device:** OWNER đăng nhập trên thiết bị đặt ở quầy pha chế, chọn "Kích hoạt màn bar" và đặt tên (ví dụ "Bar chính"). Hệ thống cấp token thiết bị hạn 30 ngày, tự gia hạn khi đang dùng. Không PIN lock. OWNER thu hồi được bất kỳ lúc nào. Mọi thao tác trên màn bar ghi audit với `actor_type = BAR_DEVICE`.
 - **GUEST:** mỗi thiết bị một JWT gắn `device_id` và `session_id`, hạn 4 giờ, tự gia hạn khi có hoạt động. Hết hiệu lực khi phiên CLOSED.
 - **Đăng nhập sai** 5 lần liên tiếp thì khóa tài khoản 15 phút.
@@ -257,17 +265,17 @@ QR tĩnh chỉ chứa `qr_token`. Trạng thái bàn là dữ liệu dẫn xuấ
 
 | REQ-ID | Yêu cầu | Actor |
 | --- | --- | --- |
-| REQ-TBL-01 | CRUD bàn gồm `code`, `name`, `area`, `capacity`, `is_counter`, `qr_token` (URL-safe base64, ≥ 22 ký tự, entropy ≥ 128 bit). Bàn Quầy (`is_counter = true`) không in QR | OWNER |
+| REQ-TBL-01 | CRUD bàn gồm `code`, `name`, `area`, `capacity`, `is_counter`, `qr_token` (URL-safe base64, ≥ 22 ký tự, entropy ≥ 128 bit). Bàn Quầy (`is_counter = true`) có QR dán tại quầy | OWNER |
 | REQ-TBL-02 | QR URL dạng `https://{domain}/t/{qr_token}` | System |
 | REQ-TBL-03 | OWNER reset `qr_token`. Token cũ hết hiệu lực ngay | OWNER |
 | REQ-TBL-04 | Trạng thái bàn truy vấn qua JOIN với `table_sessions`, không lưu song song | System |
 | REQ-TBL-05 | Quét QR bàn trống khi ca **OPEN** thì tạo phiên PENDING, cấp device token host, push SSE kênh `floor`. Ca LOCKED hoặc không có ca: không tạo phiên, hiển thị "Quán hiện chưa nhận khách, vui lòng liên hệ nhân viên", menu không cho thêm vào giỏ | GUEST, System |
 | REQ-TBL-06 | Khi phiên PENDING, khách **xem menu và thêm món vào giỏ** được, nút gửi đơn bị khóa với dòng "Đang chờ nhân viên xác nhận bàn" | GUEST |
-| REQ-TBL-07 | Khi tạo phiên (PENDING hoặc mở trực tiếp), hệ thống sinh `join_code` 4 chữ số và `payment_code` (REQ-PAY-05). STAFF duyệt: PENDING → OPEN, nhập `guest_count` (tùy chọn). Từ chối: → CLOSED, client nhận thông báo | STAFF, OWNER |
+| REQ-TBL-07 | Khi tạo phiên PENDING, hệ thống sinh `join_code` 4 chữ số và `payment_code` (REQ-PAY-05). STAFF duyệt: PENDING → OPEN, nhập `guest_count` (tùy chọn). Từ chối: → CLOSED, client nhận thông báo | STAFF, OWNER |
 | REQ-TBL-08 | Thiết bị khác quét QR của bàn có phiên PENDING, OPEN hoặc PAYMENT_REQUESTED thì phải **nhập join code**. Join code hiển thị trên mọi thiết bị khách trong phiên **và trên màn chi tiết bàn của STAFF** (để phiên do STAFF mở vẫn có người đọc mã cho khách). Sai 5 lần thì khóa thiết bị đó 10 phút. Đúng thì cấp device token mới cho thiết bị | GUEST |
 | REQ-TBL-09 | UNIQUE: tối đa một phiên chưa CLOSED trên mỗi bàn | System |
 | REQ-TBL-10 | Màn sơ đồ bàn real-time qua SSE kênh `floor`: trạng thái, thời gian mở, tổng tạm tính, `guest_count`, **số thiết bị trong phiên**, **phương thức thanh toán đã chọn** (REQ-PAY-21). Bàn "đang dọn" được làm nổi bật để STAFF ra dọn ngay | STAFF, OWNER |
-| REQ-TBL-11 | STAFF mở phiên trực tiếp ở trạng thái OPEN, không qua PENDING: bắt buộc với bàn Quầy, cho phép với bàn thường khi khách không dùng điện thoại | STAFF, OWNER |
+| ~~REQ-TBL-11~~ | **Đã bỏ (PO 02/12/2026).** Mọi phiên, kể cả bàn Quầy, bắt đầu bằng khách quét QR (REQ-TBL-05). Không có thao tác STAFF mở phiên trực tiếp | — |
 | REQ-TBL-12 | STAFF đóng phiên không có món tính tiền (chưa gọi gì, hoặc mọi món đã hủy). Thiết bị khách nhận thông báo "Phiên kết thúc" | STAFF, OWNER |
 | REQ-TBL-13 | Bill đủ tiền thì phiên tự chuyển CLEANING ("đang dọn", REQ-PAY-18). STAFF dọn ngay tại bàn rồi bấm **"Đã dọn"** → phiên CLOSED, bàn về **trống**, khách mới quét QR được | System, STAFF, OWNER |
 | REQ-TBL-14 | Phiên PENDING quá 10 phút không được duyệt thì tự CLOSED; client nhận thông báo quét lại. Khi ca chuyển LOCKED, mọi phiên PENDING tự CLOSED | System |
@@ -373,11 +381,13 @@ Chênh lệch âm là thiếu quỹ, dương là thừa quỹ.
 
 | REQ-ID | Yêu cầu |
 | --- | --- |
-| REQ-ACC-01 | CRUD tài khoản: SĐT đăng nhập, password, PIN 4 số, họ tên, role (OWNER, STAFF), `is_active`. Chỉ OWNER thao tác |
+| REQ-ACC-01 | Tạo, sửa, vô hiệu tài khoản (không xóa, INV-04): SĐT đăng nhập, password tạm, họ tên, role (OWNER, STAFF), `is_active`. Chỉ OWNER thao tác. Password ≥ 8 ký tự; PIN đúng 4 số do chính người dùng đặt, không chặn PIN dễ đoán. Tài khoản OWNER đầu tiên tạo bằng lệnh chạy trên máy chủ, không có API |
 | REQ-ACC-02 | Password và PIN băm bằng Argon2id (ưu tiên) hoặc bcrypt. Không ghi password hay PIN vào bất kỳ log nào |
-| REQ-ACC-03 | Tài khoản bị vô hiệu không đăng nhập được, **mọi phiên đăng nhập hiện có bị thu hồi ngay** (`token_version` tăng), nhưng vẫn hiển thị đúng trong lịch sử và nhật ký |
+| REQ-ACC-03 | Tài khoản bị vô hiệu không đăng nhập được, **mọi phiên đăng nhập hiện có bị thu hồi ngay** (`token_version` tăng), nhưng vẫn hiển thị đúng trong lịch sử và nhật ký. "Đăng xuất mọi thiết bị": OWNER làm được cho mọi tài khoản, mỗi người làm được cho chính mình |
 | REQ-ACC-04 | Đăng nhập sai 5 lần liên tiếp thì khóa tài khoản 15 phút |
 | REQ-ACC-05 | OWNER kích hoạt, đặt tên và thu hồi màn bar (REQ-KDS). Danh sách màn bar hiển thị lần hoạt động cuối |
+| REQ-ACC-06 | Đăng nhập bằng PIN chỉ trên máy đã tin cậy, lần đầu đăng nhập bắt buộc đổi password tạm và tự đặt PIN (mục 3.3) |
+| REQ-ACC-07 | Không cho vô hiệu hoặc đổi role của **OWNER cuối cùng đang hoạt động**, kể cả khi chính OWNER đó thao tác |
 | REQ-LOG-01 | Ghi `audit_logs` cho **mọi thao tác thay đổi dữ liệu theo INV-06**; danh sách sau chỉ là ví dụ, không phải giới hạn: gửi đơn, đổi trạng thái món, sinh QR, chọn phương thức thanh toán, hủy món (mọi loại), duyệt/từ chối hủy, tạo/hủy/đóng bill, nhận payment, xác nhận thủ công, đối soát, xử lý unmatched, xử lý overpayment, hoàn tiền, mở/khóa/mở lại/kết ca, ghi CashMovement, sửa giá, bật/tắt còn hàng, CRUD tài khoản, kích hoạt/thu hồi màn bar, duyệt/từ chối/đóng phiên, chuyển bàn, reset QR token |
 | REQ-LOG-02 | Mỗi bản ghi gồm `actor_type`, `actor_id`, `action`, `entity_type`, `entity_id`, `before_json`, `after_json`, `created_at` (UTC) |
 | REQ-LOG-03 | Nhật ký chỉ INSERT. Không có endpoint UPDATE hoặc DELETE, kể cả với OWNER |
@@ -411,7 +421,6 @@ Mọi transition thực thi trong **một database transaction**, khóa bản gh
 | Từ | Sang | Ai | Điều kiện |
 | --- | --- | --- | --- |
 | (không có) | PENDING | GUEST | Quét QR bàn trống, ca OPEN |
-| (không có) | OPEN | STAFF, OWNER | Mở trực tiếp (REQ-TBL-11), ca OPEN |
 | PENDING | OPEN | STAFF, OWNER | Duyệt phiên |
 | PENDING | CLOSED | STAFF, OWNER | Từ chối |
 | PENDING | CLOSED | System | Quá 10 phút, hoặc ca chuyển LOCKED |
@@ -614,7 +623,7 @@ Payment **không có state machine**: được tạo khi tiền đã nhận và 
 | REQ-NFR-39 | Domain dùng nameserver Cloudflare. Bật HTTP/2. Không bật cache cho `/api/*` và đường dẫn SSE |
 | REQ-NFR-40 | Server đặt `TZ=UTC`; mọi tính toán ngày dùng thư viện múi giờ với `Asia/Ho_Chi_Minh` |
 | REQ-NFR-41 | **Lưu file trên Cloudflare R2**, không lưu trên đĩa VPS: bucket **riêng tư** cho ảnh xác nhận CK thủ công (chỉ truy cập qua link tạm có hạn ≤ 10 phút, chỉ OWNER), bucket **công khai** cho ảnh menu. DB chỉ lưu khóa object |
-| REQ-NFR-42 | **Hai môi trường** (PO chốt V4): `staging` và `production` là hai stack Docker Compose tách biệt dùng chung một file Compose (DB, tunnel hostname, bucket R2, API key SePay, tài khoản ngân hàng riêng). Sprint 0–6: staging chạy trên máy dev qua named tunnel `staging.{domain}`, chưa có production. Từ Sprint 7: cả hai stack chạy trên cùng VPS. Staging không bao giờ trỏ vào tài khoản ngân hàng của quán. Mọi thay đổi chạm vào thanh toán phải qua kế hoạch kiểm thử thanh toán (`docs/Kế hoạch kiểm thử thanh toán.md`) trên staging trước khi lên production |
+| REQ-NFR-42 | **Hai môi trường** (PO chốt V4): `staging` và `production` là hai stack Docker Compose tách biệt dùng chung một file Compose (DB, tunnel hostname, bucket R2, API key SePay, tài khoản ngân hàng riêng). Sprint 0–6: staging chạy trên máy dev qua named tunnel `staging.{domain}`, chưa có production. Từ Sprint 7: cả hai stack chạy trên cùng VPS. Staging không bao giờ trỏ vào tài khoản ngân hàng của quán. Mọi thay đổi chạm vào thanh toán phải qua kế hoạch kiểm thử thanh toán (`docs/Checklist/Kế hoạch kiểm thử thanh toán.md`) trên staging trước khi lên production |
 
 ## 8. Mô hình dữ liệu tham chiếu
 
@@ -733,8 +742,13 @@ cash_movements(id, shift_id FK, type, amount BIGINT, reason,
 
 ```text
 accounts(id, phone UNIQUE, password_hash, pin_hash, full_name, role,
-         is_active, token_version INT, failed_login_count, locked_until)
-   -- role: OWNER | STAFF
+         is_active, token_version INT, failed_login_count, locked_until,
+         must_change_password BOOLEAN, last_login_at)
+   -- role: OWNER | STAFF. pin_hash NULL khi chưa đặt PIN
+trusted_devices(id, account_id FK, token_hash UNIQUE, token_version INT,
+                label, created_at, last_used_at, expires_at, revoked_at)
+   -- máy đã tin cậy cho đăng nhập PIN (REQ-ACC-06); hết hiệu lực khi
+   -- token_version của tài khoản khác giá trị đã lưu
 audit_logs(id, actor_type, actor_id NULL, action, entity_type, entity_id,
            before_json JSONB, after_json JSONB, created_at)
    -- actor_type: ACCOUNT | GUEST_DEVICE | BAR_DEVICE | SYSTEM
@@ -830,7 +844,7 @@ Mỗi AC là một ca kiểm thử. QA dùng trực tiếp làm test case; dev d
 
 **AC-29 — REQ-TBL-15, chuyển bàn.** Cho phiên ở B05 có 2 đơn, bàn B07 trống. Khi STAFF chuyển phiên sang B07. Thì B07 có phiên với đủ 2 đơn; B05 trống; thiết bị khách vẫn gọi món được; audit log có thao tác chuyển bàn.
 
-**AC-30 — REQ-TBL-11, REQ-PAY-18, bán tại quầy.** Khi STAFF mở phiên trên Quầy-01, gửi đơn hộ, khách trả đủ tiền mặt. Thì không có bước duyệt phiên; đơn lên màn bar; bill tự CLOSED ngay khi STAFF xác nhận thu tiền, không có bước "Đóng bill"; doanh thu ghi vào ca hiện tại.
+**AC-30 — REQ-TBL-05, REQ-PAY-18, bán tại quầy.** Khi khách mang về quét QR dán tại quầy (Quầy-01), STAFF duyệt phiên, khách gọi món và chọn "Tiền mặt" trên điện thoại, STAFF xác nhận thu đủ. Thì đơn lên màn bar; bill tự CLOSED, không có bước "Đóng bill"; doanh thu ghi vào ca hiện tại. Khi STAFF gọi API mở phiên trực tiếp. Thì không có endpoint đó.
 
 **AC-31 — REQ-PAY-04, tiền thối.** Cho bill 85.000. Khi khách đưa 500.000. Thì Payment CASH `amount` 85.000, `tendered` 500.000, `change` 415.000; tiền mặt kỳ vọng tăng đúng 85.000.
 
@@ -843,6 +857,10 @@ Mỗi AC là một ca kiểm thử. QA dùng trực tiếp làm test case; dev d
 **AC-35 — REQ-PAY-15, hủy bill đã nhận một phần.** Cho bill 100.000 đã nhận CK 60.000. Khi OWNER chọn "Hủy bill và trả lại khoản đã nhận", chọn trả tiền mặt. Thì trong một transaction: Refund `CANCEL_RETURN` 60.000, CashMovement REFUND 60.000, bill CANCELLED, phiên OPEN. Net sales không đổi; báo cáo có dòng "Thu – trả lại do hủy bill" 60.000; tiền mặt kỳ vọng giảm 60.000. STAFF không thấy thao tác này.
 
 **AC-37 — REQ-PAY-21, đổi phương thức.** Cho bàn B05 gọi thanh toán bill 85.000, khách chọn "Chuyển khoản", QR đang hiện. Khi khách bấm "Đổi phương thức" rồi chọn "Tiền mặt". Thì QR SUPERSEDED, sơ đồ bàn và màn bar hiện "B05 — Tiền mặt (khách chọn)". Khi STAFF thử ghi nhận tiền mặt cho một bàn khác đang chọn Chuyển khoản. Thì bị từ chối. Khi STAFF gọi thẳng API đổi phương thức của bàn đó. Thì HTTP 403. Khi STAFF gọi API xác nhận CK thủ công. Thì HTTP 403; OWNER xác nhận được trên màn quản trị. Khi một giao dịch CK có mã của B05 về trong lúc B05 đang chọn Tiền mặt. Thì tiền vẫn được ghi nhận vào bill.
+
+**AC-38 — REQ-ACC-06, đăng nhập PIN.** Cho STAFF A đã đăng nhập bằng password trên điện thoại P. Khi A đăng xuất rồi chọn tên mình trên P và nhập đúng PIN. Thì đăng nhập thành công. Khi gọi API đăng nhập PIN của A từ máy Q chưa từng đăng nhập password. Thì bị từ chối. Khi OWNER bấm "Đăng xuất mọi thiết bị" cho A. Thì request kế tiếp từ P nhận 401 và P không đăng nhập bằng PIN được nữa, phải nhập password.
+
+**AC-39 — REQ-ACC-07, OWNER cuối cùng.** Cho quán chỉ có một OWNER đang hoạt động. Khi OWNER đó tự vô hiệu tài khoản mình hoặc đổi role thành STAFF. Thì bị từ chối kèm thông báo, không có gì thay đổi.
 
 **AC-36 — REQ-PAY-09a, hai xác nhận thủ công.** Cho bill 150.000 có hai Payment `TRANSFER_MANUAL` PENDING_BANK: 50.000 (tạo trước) và 100.000. Khi webhook 100.000 về. Thì gắn vào Payment 100.000 (khớp đúng số tiền), Payment 50.000 vẫn PENDING_BANK. Khi OWNER đánh dấu Payment 50.000 NOT_RECEIVED. Thì báo cáo ngày có dòng "Thất thoát CK thủ công" 50.000 kèm tên OWNER.
 
@@ -862,7 +880,7 @@ Mỗi AC là một ca kiểm thử. QA dùng trực tiếp làm test case; dev d
 | Offline cache cho STAFF | MVP | Vận hành tạm khi mất kết nối |
 | Push notification trên điện thoại khi khóa máy | Phase 2 | Màn bar đã là kênh báo hiệu chính |
 | Kho và định lượng | Phase 2 | Cần để tính giá vốn |
-| Tcoin, voucher, tài khoản thành viên | Phase 2 | Cần tài khoản khách |
+| Tcoin, voucher, tài khoản thành viên | Phase 2 | Cần tài khoản khách. PO 02/12/2026: v2.0 cho khách tự tạo tài khoản và tích điểm; v1.0 khách không đăng nhập |
 | Đặt trước, giao hàng | Phase 2 | Không chặn MVP |
 | Combo / set menu | Đã loại | Chủ quán từ chối |
 | In hóa đơn giấy, tách bill, ghép bàn | Phase 2 | Không chặn mở bán |
@@ -887,7 +905,7 @@ Mỗi AC là một ca kiểm thử. QA dùng trực tiếp làm test case; dev d
 | Việc | Cần trước | Người quyết | Ghi chú |
 | --- | --- | --- | --- |
 | Ngân sách **tablet Android tầm trung** làm màn bar always-on (đặc tả tối thiểu ở mục 10.6) | Sprint 4 | Chủ quán (PO đang thuyết phục) | **Không chặn code.** Bất kỳ trình duyệt nào cũng kích hoạt được làm màn bar. Không có ngân sách thì dùng tạm một điện thoại cũ đặt cố định ở quầy |
-| **Bàn Quầy / mang về** khi mọi phiên phải đi qua điện thoại khách (REQ-TBL-01, REQ-TBL-11, AC-30) | Sprint 3 | PO | PO bỏ ngoại lệ "phiên không có điện thoại khách" (02/12). Cần chốt lại cách bán tại quầy, xem `Review SRS v1.3 — vòng cuối trước Sprint 0.md` mục 6.6. Không chặn Sprint 0–2 |
+| **Nhiều khách mang về cùng lúc ở quầy.** Mỗi bàn chỉ có một phiên đang mở, nên khách thứ hai quét cùng QR Quầy sẽ rơi vào phiên của khách đầu (phải nhập mã bàn) | Sprint 3 | PO | Đã chốt QR dán tại quầy (Review 6.8). BA đề xuất: D-09 đặt 3–5 bàn Quầy, **mỗi bàn một QR riêng** dán cạnh nhau, khách chọn QR đang trống. Không đổi mô hình dữ liệu |
 | Dữ liệu vận hành D-01…D-16 | Theo từng sprint | Chủ quán | Xem `Dữ liệu đầu vào theo sprint.md`. Chỉ hỏi khi bắt đầu đúng sprint |
 | Danh sách màn hình theo role | Trước khi code UI (phase UI/UX) | PO | PO tra cứu các hệ thống tương tự rồi quyết định. BA hỏi lại khi tới phase này |
 
@@ -898,7 +916,7 @@ Giả định A-02: một sprint = 2 tuần, 1 dev + AI agent.
 | Sprint | Nội dung | Tiêu chí hoàn thành | Dữ liệu cần |
 | --- | --- | --- | --- |
 | 0 | **Stack staging trên máy dev** (REQ-NFR-42, giới hạn 2 CPU / 4 GB), Cloudflare named tunnel `staging.{domain}`, backup 15 phút lên R2, **bucket R2 riêng tư/công khai** (REQ-NFR-41), git init, `CLAUDE.md` chứa 10 INV, CI, migration tool, skeleton Next.js | Trang trắng chạy trên `staging.{domain}` qua named tunnel; backup đầu tiên có trên R2; khôi phục thử thành công | D-02, D-03 |
-| 1 | Auth (SĐT, PIN, `token_version`), RBAC, audit log đa actor, idempotency, settings, rate limit | STAFF đăng nhập trên điện thoại; mọi mutation có log; AC-27 pass | D-04 |
+| 1 | Auth (SĐT + password, PIN trên máy tin cậy, `token_version`), RBAC, audit log đa actor, idempotency, settings, rate limit; màn S-01, S-02, O-08, O-09, O-14 | STAFF đăng nhập trên điện thoại; mọi mutation có log; AC-27, AC-38, AC-39 pass | D-04 |
 | 2 | Catalog: category, product, variant, option group dùng chung, modifier, còn hàng theo size | Menu đúng, giá cộng modifier đúng (unit test `lib/domain`) | D-05, D-06, D-07 |
 | 3 | **Mở ca + khóa bán** (REQ-SHF-01…05), bàn, QR, phiên, join code, `payment_code`, bàn Quầy, chuyển bàn, Order, hủy món (kể cả chờ duyệt) | AC-01 (phần snapshot), AC-03, AC-11, AC-12, AC-13, AC-14, AC-23 (phần hủy), AC-26, AC-29 pass | D-08, D-09, D-10 |
 | 4 | Màn bar, kích hoạt thiết bị, SSE qua Cloudflare, âm thanh, wake lock, trạng thái màn bar | AC-18 pass; đơn lên bar < 2 giây; checklist 10.6 đạt trên thiết bị thật | D-16 |

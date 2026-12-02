@@ -6,7 +6,7 @@ Phiên bản 1.1 · 02/12/2026 · Dennis (Doan Manh Dat)
 
 Tài liệu song hành với `claude_RoleBA.md` và `claude_RoleDev.md` (cùng thư mục `AI_Role/`). BA soát tài liệu trước khi có code; QA soát hệ thống chạy thật sau khi có code. Cả ba cùng neo vào **SRS v1.3** (bản bổ sung vòng cuối 02/12/2026).
 
-> v1.1: cập nhật toàn bộ từ SRS v1.2 sang v1.3 — 10 INV, 9 state machine, 42 NFR, 37 AC, luồng thanh toán mới (khách chọn Tiền mặt/Chuyển khoản, mã thanh toán theo phiên, bill tự đóng), business date mốc 00:00, bỏ giảm giá, thêm `docs/Kế hoạch kiểm thử thanh toán.md`.
+> v1.1: cập nhật toàn bộ từ SRS v1.2 sang v1.3 — 10 INV, 9 state machine, 42 NFR, 39 AC, luồng thanh toán mới (khách chọn Tiền mặt/Chuyển khoản, mã thanh toán theo phiên, bill tự đóng), business date mốc 00:00, bỏ giảm giá, thêm `docs/Checklist/Kế hoạch kiểm thử thanh toán.md`.
 
 ---
 
@@ -102,8 +102,8 @@ Bộ test ở **mục 6** chạy lại ở mọi sprint kể từ sprint nó b�
 | Unit | AI-Dev | QA kiểm **độ phủ của `lib/domain`**: tính tiền, chuyển trạng thái, khớp giao dịch ngân hàng, công thức quỹ, business date phải có unit test, vì đây là nơi sai nhiều nhất và test rẻ nhất |
 | Integration | AI-Dev + QA | Webhook, giao dịch DB, chuỗi state machine liên tầng |
 | System | **QA** | Trọng tâm của tài liệu này — kiểm thử theo REQ-ID và AC |
-| Thanh toán thật | QA + PO | Theo `docs/Kế hoạch kiểm thử thanh toán.md`, tầng L1–L5 |
-| Acceptance | QA + chủ quán | 37 AC trong SRS mục 9 |
+| Thanh toán thật | QA + PO | Theo `docs/Checklist/Kế hoạch kiểm thử thanh toán.md`, tầng L1–L5 |
+| Acceptance | QA + chủ quán | 39 AC trong SRS mục 9 |
 
 ### 3.2. Các loại kiểm thử bắt buộc
 
@@ -194,12 +194,17 @@ Mỗi mục là điều kiện phải kiểm. Checklist này bám lộ trình 8 
 | Ma trận RBAC đầy đủ | SRS 3.2 | **Mọi ô "—" phải kiểm bằng API trực tiếp**, không qua giao diện. Mỗi ô là một test case |
 | Mật khẩu và PIN không lưu thô | REQ-ACC-02 | `SELECT` bảng `accounts` → chỉ thấy hash; không có mật khẩu/PIN trong log |
 | Khóa sau 5 lần sai | REQ-ACC-04 | Biên: lần 4 vẫn cho, lần 5 khóa, sau 15 phút mở lại |
-| PIN lock | SRS 3.3 | Sau 15 phút không thao tác trên màn thu tiền hoặc ca → yêu cầu PIN. Sai PIN 5 lần → yêu cầu password |
+| PIN lock | SRS 3.3 | Sau 15 phút không thao tác trên màn thu tiền hoặc ca → yêu cầu PIN. Sai PIN 5 lần → yêu cầu password. **Kiểm bằng API:** quá 15 phút, gọi endpoint ca/thu tiền mà không mở khóa → bị từ chối |
+| Đăng nhập PIN trên máy tin cậy | REQ-ACC-06, AC-38 | Máy đã đăng nhập password → PIN được; gọi API PIN từ máy chưa tin cậy → từ chối; sai PIN cộng chung bộ đếm khóa 5 lần; "Đăng xuất mọi thiết bị" → máy tin cậy mất hiệu lực |
+| Lần đăng nhập đầu | REQ-ACC-06 | Tài khoản mới (password tạm) gọi bất kỳ API nghiệp vụ nào trước khi đổi password và đặt PIN → bị từ chối. OWNER không xem được PIN; password < 8 ký tự → từ chối |
+| OWNER cuối cùng | REQ-ACC-07, AC-39 | OWNER duy nhất tự vô hiệu hoặc đổi role → từ chối, không có gì thay đổi; có hai OWNER thì được |
 | **Màn bar không bị PIN lock** | SRS 3.3 | Để màn bar idle 20 phút → vẫn thao tác được, không hỏi PIN |
 | Thu hồi đăng nhập | REQ-ACC-03, AC-27 | Vô hiệu tài khoản → request kế tiếp từ máy đó nhận 401; tên vẫn hiện đúng trong nhật ký cũ |
 | Nhật ký mọi thao tác | REQ-LOG-01, INV-06 | Mọi mutation đều sinh log; danh sách trong REQ-LOG-01 chỉ là ví dụ |
 | Nhật ký bất biến | REQ-LOG-03 | Gọi `PUT`/`PATCH`/`DELETE` tới `audit_logs` bằng token OWNER → bị từ chối |
 | Nhật ký có đủ trường | REQ-LOG-02 | `actor_type`, `actor_id`, `action`, `entity_type`, `entity_id`, `before_json`, `after_json`, `created_at` UTC |
+
+Test tự động (chạy trong `pnpm check` và CI, trên DB `<tên>_test`): `src/be/src/domain/rbac.test.ts` (mỗi ô ma trận một test), `src/be/test/api.test.ts` (gọi API thật bằng cookie như trình duyệt: mọi ô "—" của các API đang có, AC-27, AC-38, AC-39, lần đăng nhập đầu, PIN lock, idempotency, rate limit, không route nào có `DELETE`), `src/be/test/accounts-auth.test.ts` (khóa 5 lần, trigger chặn `UPDATE`/`DELETE` nhật ký). Kiểm tay trên điện thoại: mục 7 của `docs/UIUX/UIUX_Screen-Checklist.md` cho S-01, S-02, O-08, O-09, O-14. Mục "Màn bar không bị PIN lock" kiểm ở Sprint 4 khi có màn bar; PIN lock áp vào API ca và thu tiền khi các API đó ra đời (Review 6.9, I-6).
 
 ### Sprint 2 — Danh mục và sản phẩm
 
@@ -256,7 +261,7 @@ Mỗi mục là điều kiện phải kiểm. Checklist này bám lộ trình 8 
 
 ### Sprint 5 — Hóa đơn, thanh toán, webhook
 
-Sprint rủi ro cao nhất. Dùng **bảng quyết định** ở mục 7.3 và **bắt buộc** chạy `docs/Kế hoạch kiểm thử thanh toán.md` tầng L1–L4 trên staging.
+Sprint rủi ro cao nhất. Dùng **bảng quyết định** ở mục 7.3 và **bắt buộc** chạy `docs/Checklist/Kế hoạch kiểm thử thanh toán.md` tầng L1–L4 trên staging.
 
 | Hạng mục | REQ / AC | Cách kiểm |
 | --- | --- | --- |
@@ -514,9 +519,9 @@ Dùng để trả lời ba câu hỏi, mỗi cuối sprint:
 
 | Tài liệu | Vai trò |
 | --- | --- |
-| `docs/Hệ thống quản lý và bán hàng T-Coffee — Thiết kế v1.3.md` | **Nguồn sự thật duy nhất** cho tiêu chí đúng/sai: 10 INV, 7 module chức năng, 9 state machine + luật song song (6.10), 42 NFR, 37 AC |
-| `docs/Kế hoạch kiểm thử thanh toán.md` | Tầng L1–L5 cho module thanh toán, tiêu chí lên production |
-| `docs/Review SRS v1.3 — vòng cuối trước Sprint 0.md` | Nguồn gốc các thay đổi gần nhất |
+| `docs/SRS/Hệ thống quản lý và bán hàng T-Coffee — Thiết kế v1.3.md` | **Nguồn sự thật duy nhất** cho tiêu chí đúng/sai: 10 INV, 7 module chức năng, 9 state machine + luật song song (6.10), 42 NFR, 37 AC |
+| `docs/Checklist/Kế hoạch kiểm thử thanh toán.md` | Tầng L1–L5 cho module thanh toán, tiêu chí lên production |
+| `docs/Review/Review SRS v1.3 — vòng cuối trước Sprint 0.md` | Nguồn gốc các thay đổi gần nhất |
 | `AI_Role/claude_RoleBA.md` mục 10 | Các quyết định đã chốt |
 
 Mọi quyết định trong SRS đã chốt. Nếu PO đổi, BA cập nhật SRS trước rồi QA mới đổi test.
