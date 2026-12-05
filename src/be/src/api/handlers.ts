@@ -3,7 +3,6 @@ import { normalizeVnPhone } from '../domain/auth';
 import { assertBusinessDate } from '../domain/business-date';
 import { ROLES } from '../domain/rbac';
 import {
-  AppError,
   PinUnlockFailures,
   changeOwnPassword,
   changeOwnPin,
@@ -30,6 +29,7 @@ import {
 import { isPinLockRequired } from '../domain/auth';
 import { DEVICE_COOKIE, readCookie } from './http';
 import { defineRoute, loginRateLimit, type BaseRequest } from './route';
+import { idParam, parse, text, uuid } from './validate';
 
 /**
  * API handlers (Fetch API Request → Response). `src/fe/app/api/**` re-exports them, so the same code
@@ -40,30 +40,10 @@ import { defineRoute, loginRateLimit, type BaseRequest } from './route';
  * mutation (accounts, settings, and later orders/payments) goes through `r.idempotent` (INV-08).
  */
 
-function parse<T extends z.ZodType>(schema: T, value: unknown): z.infer<T> {
-  const r = schema.safeParse(value);
-  if (!r.success) {
-    const field = r.error.issues[0]?.path.join('.');
-    throw new AppError(
-      'VALIDATION',
-      'Dữ liệu chưa hợp lệ, vui lòng kiểm tra lại.',
-      field ? { field } : {},
-    );
-  }
-  return r.data;
-}
-
-const uuid = z.string().uuid();
-const idParam = (r: BaseRequest) => {
-  const id = r.params.id;
-  if (!id || !uuid.safeParse(id).success)
-    throw new AppError('NOT_FOUND', 'Không tìm thấy tài khoản.');
-  return id;
-};
+const accountIdParam = (r: BaseRequest) => idParam(r, 'tài khoản');
 const accountRole = z.enum(
   ROLES.filter((x) => x === 'OWNER' || x === 'STAFF') as ['OWNER', 'STAFF'],
 );
-const text = (max: number) => z.string().max(max);
 
 const pinFailures = new PinUnlockFailures();
 
@@ -188,14 +168,14 @@ export const accountsCreate = defineRoute(
 export const accountsGet = defineRoute(
   { auth: 'account', permission: 'account.manage' },
   async (r) => ({
-    body: { account: await getAccount(r.ctx.db, idParam(r)) },
+    body: { account: await getAccount(r.ctx.db, accountIdParam(r)) },
   }),
 );
 
 export const accountsUpdate = defineRoute(
   { auth: 'account', permission: 'account.manage' },
   async (r) => {
-    const id = idParam(r);
+    const id = accountIdParam(r);
     const input = parse(
       z
         .object({
@@ -216,7 +196,7 @@ export const accountsUpdate = defineRoute(
 export const accountsSetActive = defineRoute(
   { auth: 'account', permission: 'account.manage' },
   async (r) => {
-    const id = idParam(r);
+    const id = accountIdParam(r);
     const input = parse(z.object({ isActive: z.boolean() }), r.body);
     return r.idempotent(async (tx) => ({
       status: 200,
@@ -228,7 +208,7 @@ export const accountsSetActive = defineRoute(
 export const accountsResetPassword = defineRoute(
   { auth: 'account', permission: 'account.manage' },
   async (r) => {
-    const id = idParam(r);
+    const id = accountIdParam(r);
     const input = parse(z.object({ temporaryPassword: text(256) }), r.body);
     return r.idempotent(async (tx) => ({
       status: 200,
@@ -240,7 +220,7 @@ export const accountsResetPassword = defineRoute(
 export const accountsResetPin = defineRoute(
   { auth: 'account', permission: 'account.manage' },
   async (r) => {
-    const id = idParam(r);
+    const id = accountIdParam(r);
     return r.idempotent(async (tx) => ({
       status: 200,
       body: { account: await resetPin(tx, r.ctx, r.actor, id) },
@@ -251,7 +231,7 @@ export const accountsResetPin = defineRoute(
 export const accountsLogoutAll = defineRoute(
   { auth: 'account', permission: 'account.manage' },
   async (r) => {
-    const id = idParam(r);
+    const id = accountIdParam(r);
     return r.idempotent(async (tx) => ({
       status: 200,
       body: { account: await logoutEverywhere(tx, r.ctx, r.actor, id) },
@@ -305,3 +285,5 @@ export const settingsUpdate = defineRoute(
     }));
   },
 );
+
+export * from './handlers-catalog';

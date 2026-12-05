@@ -18,7 +18,7 @@ const nextConfig: NextConfig = {
   // Workspace packages ship TypeScript source.
   transpilePackages: ['@tcoffee/be', '@tcoffee/db'],
   // Native modules must stay outside the bundle.
-  serverExternalPackages: ['pino', '@node-rs/argon2'],
+  serverExternalPackages: ['pino', '@node-rs/argon2', 'sharp'],
   poweredByHeader: false,
   // Lint runs once at the repo root (`pnpm lint`) and in CI.
   eslint: { ignoreDuringBuilds: true },

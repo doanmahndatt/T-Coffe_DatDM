@@ -7,3 +7,6 @@ export * from './context';
 export * from './errors';
 export * from './idempotency';
 export * from './settings';
+export * from './catalog-admin';
+export * from './catalog-read';
+export * from './catalog-import';

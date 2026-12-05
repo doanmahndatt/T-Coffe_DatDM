@@ -193,3 +193,42 @@ SRS không nói rõ các điểm dưới đây. Dev làm theo cách hiểu ở c
 | I-6 | PIN lock phía server | Cơ chế đã có và được test (`pinGuard`), áp vào API ca (Sprint 3) và thu tiền (Sprint 5) khi các API đó ra đời. Các API khác không bị khóa | SRS 3.3: chỉ màn thu tiền và màn ca. Mục RoleQA "Màn bar không bị PIN lock" kiểm ở Sprint 4 |
 | I-7 | Đếm sai PIN ở màn khóa (S-02) | Đếm riêng theo từng phiên, 5 lần thì phiên kết thúc, phải nhập password; **không** cộng vào bộ đếm khóa tài khoản REQ-ACC-04 | 3.3 tách "sai 5 lần → password" khỏi REQ-ACC-04; người đang cầm máy đã đăng nhập hợp lệ |
 | I-8 | Giới hạn tốc độ đăng nhập (REQ-NFR-15) | 10 lần/phút theo tài khoản và 60 lần/phút theo IP thật (`CF-Connecting-IP`) | Cả quán chung một IP, nên giới hạn theo IP để rộng, giới hạn chặt theo tài khoản |
+
+### 6.10. PO chốt đầu Sprint 2 (02/12/2026)
+
+| Mục | PO trả lời | Áp dụng |
+| --- | --- | --- |
+| D-05, D-06, D-07 | PO tự điền tên món, giá, topping và ảnh theo menu chủ quán gửi vào `infra/initial-menu/`; các phase sau OWNER dùng màn CRUD, không cần dev chạy lệnh | Lệnh `pnpm menu:import` (một lần, chạy thử `--dry-run` trước) + màn O-02…O-05 trong cùng Sprint 2 |
+| Thực đơn thật trên git | **Không.** Repo public, menu/giá/ảnh thật chỉ ở máy PO | `.gitignore`: `infra/initial-menu/menu-items/*`, `pic-items/*`. Chỉ commit `README.md` và thực đơn giả `mau/` |
+| Thực đơn thật (05/12/2026) | 10 nhóm; 56 dòng trên menu in thành **54 món** + 3 nhóm tùy chọn: trân châu thành topping (không bắt buộc, chọn 0–2); "nóng/lạnh" và "kem trứng/kem cheese" thành nhóm bắt buộc chọn 1, bỏ khỏi tên món; sửa 2 lỗi chính tả; 1 giá đọc không rõ tạm theo giá các món cùng nhóm, OWNER đối chiếu rồi sửa trên O-04. Ảnh minh họa từ nguồn mở, **chỉ CC0 / public domain**, danh sách nguồn lưu cạnh ảnh (không commit); món chưa có ảnh OWNER thêm trên O-04 | `infra/initial-menu/menu-items/*.csv`, `pic-items/` (chỉ ở máy PO) |
+
+### 6.11. Cách hiểu khi triển khai Sprint 2 (chờ PO duyệt)
+
+SRS không nói rõ các điểm dưới đây. Dev làm theo cột giữa; PO xem và duyệt khi nghiệm thu Sprint 2.
+
+| # | Điểm | Cách đã làm | Lý do |
+| --- | --- | --- | --- |
+| J-1 | Màn bật/tắt còn hàng cho STAFF (REQ-PRD-06) | ~~Thêm màn `/availability` cho OWNER và STAFF~~ → **PO bỏ** khi nghiệm thu (6.12): chỉ OWNER bật tắt, ngay trên màn Thực đơn O-03; STAFF có màn S-18 chỉ xem | RBAC cũ cho STAFF đổi còn hàng, nhưng chủ quán đứng quầy bar mới nắm nguyên vật liệu |
+| J-2 | Sắp xếp danh mục, size, tùy chọn (O-02) | Nút ▲▼, lưu ngay khi bấm; không kéo thả | Kéo thả trên điện thoại hay bấm nhầm, khó dùng một tay |
+| J-3 | Nhóm có "tối đa" lớn hơn số tùy chọn, hoặc nhóm chưa có tùy chọn | Chỉ **cảnh báo** trên O-05, vẫn lưu được. Nhóm không còn tùy chọn nào thì **ẩn khỏi menu khách** | OWNER thường tạo nhóm trước rồi mới thêm tùy chọn. Sprint 3 kiểm tra đơn phải bỏ qua nhóm rỗng giống menu |
+| J-4 | Gán nhóm tùy chọn cho món | Lưu cả danh sách mỗi lần (thay toàn bộ dòng liên kết); trước/sau ghi vào nhật ký | Đây là cấu hình, không phải dữ liệu giao dịch (INV-03); đơn cũ đã lưu snapshot tên và giá tùy chọn (INV-02) |
+| J-5 | Tên trùng | Tên danh mục, tên món, tên nhóm tùy chọn không trùng (không phân biệt hoa thường) trong số đang dùng; tên tùy chọn không trùng trong cùng nhóm. Mục đã lưu trữ không tính | Tránh hai món "Cà phê sữa" khác giá; lệnh nạp ban đầu cần tên làm khóa |
+| J-6 | Lưu trữ | Không lưu trữ được: size cuối cùng của món, danh mục còn món đang bán, nhóm đang gắn với món. Lưu trữ món/size/tùy chọn thì ẩn khỏi menu, khôi phục được | INV-04, REQ-PRD-08; tránh món không có giá |
+| J-7 | Đổi giá | Hộp xác nhận ghi rõ "đơn cũ giữ nguyên giá đã bán"; với tùy chọn ghi số món đang dùng nhóm. Nhật ký `VARIANT_PRICE_CHANGE` / `MODIFIER_PRICE_CHANGE` có giá trước và sau | REQ-PRD-07, INV-02, INV-06 |
+| J-8 | "Bán chạy" (REQ-PRD-10) | Sprint 2 chỉ có "Nên thử" (OWNER đánh dấu). "Bán chạy" làm ở Sprint 6 khi có `product_sales_summary` | Cần dữ liệu ca đã đóng |
+| J-9 | Tải ảnh | Ảnh thu nhỏ trên điện thoại (≤ 1600 px) rồi server thu nhỏ lần nữa ≤ 1024 px WebP, xóa EXIF (vị trí GPS). Tên file là hash nội dung nên tải lại cùng ảnh không tạo bản mới; API tải ảnh không cần `Idempotency-Key`. Gắn ảnh vào món vẫn qua API có `Idempotency-Key` | REQ-NFR-41; không lộ vị trí trong ảnh chụp |
+| J-10 | Menu cho khách (`GET /api/menu`) | Tạm thời đọc không cần đăng nhập, chỉ trả món đang bán | Phiên thiết bị khách làm ở Sprint 3; menu không có dữ liệu riêng tư |
+| J-11 | Lệnh nạp thực đơn ban đầu | Chỉ chạy được khi **chưa có danh mục nào**; một transaction, lỗi một dòng thì không ghi gì; đăng nhập bằng OWNER nên mọi dòng có trong nhật ký | Tránh nạp trùng lên dữ liệu đã sửa trên web |
+
+### 6.12. PO nghiệm thu Sprint 2 (05/12/2026)
+
+PO chạy thử trên staging với dữ liệu thực đơn thật (10 danh mục, 54 món, 49 ảnh) và chốt bốn điểm dưới đây. Dev đã sửa trong cùng Sprint 2, trước khi commit.
+
+| # | PO nêu | Quyết định | Đã làm |
+| --- | --- | --- | --- |
+| K-1 | Màn "Còn hàng" trùng việc với màn Thực đơn | **Bỏ màn "Còn hàng" cho mọi vai trò.** OWNER đứng quầy bar nên là người nắm nguyên vật liệu, bật tắt ngay trên màn Thực đơn. STAFF chạy bàn, không rõ nguyên vật liệu trong bar nên bật tắt còn hàng là không thiết thực | Xóa `/availability`. REQ-PRD-06 và bảng RBAC 3.2 đổi `Bật/tắt còn hàng` thành **chỉ OWNER**; quyền `availability.toggle` chỉ còn OWNER; công tắc món và size nằm trên O-03 (một lần bấm, không vào màn con) |
+| K-2 | STAFF cần xem được thực đơn ngay Sprint 2 | STAFF có ba màn: **Trang chính, Thực đơn (chỉ xem), Của tôi**. Thấy giá và tình trạng còn/hết, không sửa được gì. "Bàn" và "Thanh toán" theo đúng Sprint 3–5 | Màn mới **S-18 · Thực đơn (xem)** tại `/menu`: nhóm theo danh mục, **ảnh món giống O-03 và menu khách** (PO bổ sung 05/12/2026), tìm theo tên, lọc "chỉ hiện thứ đang hết", nhãn Còn hàng/Hết hàng, không có công tắc. API `GET /api/catalog/products` và `/option-groups` đổi sang quyền `menu.view` (OWNER + STAFF); mọi API ghi vẫn `catalog.manage` (OWNER) |
+| K-3 | Giao diện phải đúng layout, co giãn tốt, không có gì tràn khỏi màn hình | Rà lại mọi màn của mọi vai trò theo checklist giao diện mục 7 | Bảng trước/sau ở O-14 cuộn ngang trong khung riêng; ô giá, ô lọc, ảnh và bảng không vượt khung 320 px; nút ≥ 48 px, khoảng cách ≥ 8 px; thanh nút lưu dính đáy có chừa chỗ an toàn trên iPhone |
+| K-4 | "Lưu thông tin" chỉ lưu thẻ thông tin; ảnh, size, nhóm tùy chọn vừa sửa thì mất | **Một nút "Lưu" cho cả màn, đặt song song "Lưu trữ" ở cuối màn hình.** Cùng cách sửa ở màn Tài khoản: "Lưu" xuống cạnh "Vô hiệu" | O-04 gom mọi thay đổi vào bản nháp trên máy rồi lưu bằng **một** `PUT /api/catalog/products/:id` trong **một** transaction (`saveProduct`): thông tin, ảnh, size (thêm/sửa/đổi thứ tự/lưu trữ), nhóm tùy chọn. Thanh đáy ghi "Có thay đổi chưa lưu"; đổi giá hoặc bỏ size vẫn phải xác nhận ("đơn cũ giữ nguyên giá đã bán", INV-02); rời trang khi còn thay đổi thì trình duyệt hỏi lại |
+
+**Ảnh hưởng tài liệu:** SRS §3.2 (bảng RBAC) và REQ-PRD-06 sửa theo K-1; `docs/UIUX/UIUX_Screen-Checklist.md` bỏ màn Còn hàng, thêm S-18. Các mục J-1…J-11 còn lại giữ nguyên.

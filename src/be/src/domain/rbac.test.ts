@@ -8,7 +8,7 @@ import { PERMISSIONS, ROLES, can, type Permission, type Role } from './rbac';
 const MATRIX: Record<Permission, [owner: boolean, staff: boolean, bar: boolean, guest: boolean]> = {
   'menu.view': [true, true, true, true],
   'catalog.manage': [true, false, false, false],
-  'availability.toggle': [true, true, false, false],
+  'availability.toggle': [true, false, false, false],
   'category.archive': [true, false, false, false],
   'session.review': [true, true, false, false],
   'order.place': [true, true, false, true],

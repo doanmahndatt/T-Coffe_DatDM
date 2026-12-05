@@ -5,6 +5,7 @@ import { OwnerOnly } from '@/components/app-shell';
 import { Button, Empty, ErrorBox, Loading } from '@/components/ui';
 import { api, errorMessage } from '@/lib/api';
 import { formatDateTime, vnToday } from '@/lib/format';
+import { formatVnd } from '@/lib/money';
 import { ROLE_LABEL, type Account, type ActorType, type AuditItem } from '@/lib/types';
 
 /** O-14 · Nhật ký thao tác. Read-only: no edit or delete anywhere (REQ-LOG-03). */
@@ -31,6 +32,32 @@ const ACTION_LABEL: Record<string, string> = {
   ACCOUNT_PASSWORD_CHANGE: 'Tự đổi mật khẩu',
   ACCOUNT_PIN_CHANGE: 'Tự đổi PIN',
   SETTING_UPDATE: 'Đổi cài đặt',
+  CATEGORY_CREATE: 'Thêm danh mục',
+  CATEGORY_UPDATE: 'Đổi tên danh mục',
+  CATEGORY_ARCHIVE: 'Lưu trữ danh mục',
+  CATEGORY_UNARCHIVE: 'Khôi phục danh mục',
+  CATALOG_REORDER: 'Đổi thứ tự',
+  PRODUCT_CREATE: 'Thêm món',
+  PRODUCT_UPDATE: 'Sửa món',
+  PRODUCT_ARCHIVE: 'Lưu trữ món',
+  PRODUCT_UNARCHIVE: 'Khôi phục món',
+  PRODUCT_OPTION_GROUPS_SET: 'Đổi nhóm tùy chọn của món',
+  VARIANT_CREATE: 'Thêm size',
+  VARIANT_UPDATE: 'Sửa size',
+  VARIANT_PRICE_CHANGE: 'Đổi giá size',
+  VARIANT_ARCHIVE: 'Lưu trữ size',
+  VARIANT_UNARCHIVE: 'Khôi phục size',
+  OPTION_GROUP_CREATE: 'Thêm nhóm tùy chọn',
+  OPTION_GROUP_UPDATE: 'Sửa nhóm tùy chọn',
+  OPTION_GROUP_ARCHIVE: 'Lưu trữ nhóm tùy chọn',
+  OPTION_GROUP_UNARCHIVE: 'Khôi phục nhóm tùy chọn',
+  MODIFIER_CREATE: 'Thêm tùy chọn',
+  MODIFIER_UPDATE: 'Sửa tùy chọn',
+  MODIFIER_PRICE_CHANGE: 'Đổi giá tùy chọn',
+  MODIFIER_ARCHIVE: 'Lưu trữ tùy chọn',
+  MODIFIER_UNARCHIVE: 'Khôi phục tùy chọn',
+  AVAILABILITY_CHANGE: 'Đổi còn hàng/hết hàng',
+  CATALOG_IMPORT: 'Nhập thực đơn ban đầu',
 };
 
 const ACTOR_TYPE_LABEL: Record<ActorType, string> = {
@@ -51,6 +78,24 @@ const FIELD_LABEL: Record<string, string> = {
   passwordChanged: 'Đã đổi mật khẩu',
   pinSet: 'Đã đặt PIN',
   via: 'Tạo bằng',
+  name: 'Tên',
+  sortOrder: 'Thứ tự',
+  archivedAt: 'Lưu trữ lúc',
+  categoryId: 'Danh mục',
+  productId: 'Món',
+  optionGroupId: 'Nhóm tùy chọn',
+  optionGroupIds: 'Nhóm tùy chọn',
+  description: 'Mô tả',
+  imageKey: 'Ảnh',
+  isAvailable: 'Còn hàng',
+  isFeatured: 'Nên thử',
+  price: 'Giá',
+  priceDelta: 'Giá cộng thêm',
+  isRequired: 'Bắt buộc',
+  minSelect: 'Chọn tối thiểu',
+  maxSelect: 'Chọn tối đa',
+  variants: 'Size',
+  order: 'Thứ tự',
 };
 
 function show(key: string, v: unknown): string {
@@ -59,8 +104,28 @@ function show(key: string, v: unknown): string {
   if (key === 'role' && (v === 'OWNER' || v === 'STAFF')) return ROLE_LABEL[v];
   if (key === 'method') return v === 'PIN' ? 'PIN' : 'Mật khẩu';
   if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(v)) return formatDateTime(v);
-  if (typeof v === 'number') return v.toLocaleString('vi-VN');
+  if (typeof v === 'number')
+    return key === 'price' || key === 'priceDelta' ? formatVnd(v) : v.toLocaleString('vi-VN');
   return typeof v === 'string' ? v : JSON.stringify(v);
+}
+
+const ENTITY_LABEL: Record<string, string> = {
+  setting: 'Cài đặt',
+  category: 'Danh mục',
+  product: 'Món',
+  product_variant: 'Size',
+  option_group: 'Nhóm tùy chọn',
+  modifier: 'Tùy chọn',
+  catalog: 'Thực đơn',
+};
+
+/** Catalog rows carry the item's name in before/after, which reads better than a UUID. */
+function entityName(i: AuditItem): string | null {
+  for (const side of [i.after, i.before]) {
+    if (side && typeof side === 'object' && 'name' in side && typeof side.name === 'string')
+      return side.name;
+  }
+  return null;
 }
 
 function actorLabel(i: AuditItem): string {
@@ -217,7 +282,7 @@ function AuditLog() {
                   <span className="muted small">
                     {i.entityType === 'account'
                       ? targetName(i, accounts)
-                      : `${i.entityType} ${i.entityId}`}
+                      : `${ENTITY_LABEL[i.entityType] ?? i.entityType} · ${entityName(i) ?? i.entityId}`}
                   </span>
                 </button>
                 {open === i.id ? <Diff before={i.before} after={i.after} /> : null}
@@ -247,32 +312,35 @@ function Diff({ before, after }: { before: unknown; after: unknown }) {
   const keys = [...new Set([...Object.keys(b), ...Object.keys(a)])];
   if (keys.length === 0) return <p className="muted diff-empty">Không có chi tiết thêm.</p>;
   return (
-    <table className="diff">
-      <thead>
-        <tr>
-          <th scope="col">Mục</th>
-          <th scope="col">Trước</th>
-          <th scope="col">Sau</th>
-        </tr>
-      </thead>
-      <tbody>
-        {keys.map((k) => {
-          const changed = JSON.stringify(b[k]) !== JSON.stringify(a[k]) && k in b;
-          return (
-            <tr key={k} className={changed ? 'changed' : ''}>
-              <th scope="row">
-                {FIELD_LABEL[k] ?? k}
-                {changed ? <span className="sr-only"> (đã đổi)</span> : null}
-              </th>
-              <td>{k in b ? show(k, b[k]) : '—'}</td>
-              <td>
-                {show(k, a[k])}
-                {changed ? ' ✎' : ''}
-              </td>
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
+    // A long value must scroll inside its own box, never push the page sideways (UIUX §7).
+    <div className="table-scroll">
+      <table className="diff">
+        <thead>
+          <tr>
+            <th scope="col">Mục</th>
+            <th scope="col">Trước</th>
+            <th scope="col">Sau</th>
+          </tr>
+        </thead>
+        <tbody>
+          {keys.map((k) => {
+            const changed = JSON.stringify(b[k]) !== JSON.stringify(a[k]) && k in b;
+            return (
+              <tr key={k} className={changed ? 'changed' : ''}>
+                <th scope="row">
+                  {FIELD_LABEL[k] ?? k}
+                  {changed ? <span className="sr-only"> (đã đổi)</span> : null}
+                </th>
+                <td>{k in b ? show(k, b[k]) : '—'}</td>
+                <td>
+                  {show(k, a[k])}
+                  {changed ? ' ✎' : ''}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
   );
 }

@@ -180,7 +180,7 @@ T-Coffee là hệ thống bán hàng và quản lý vận hành cho **một quá
 | --- | :-: | :-: | :-: | :-: |
 | Xem thực đơn | ✓ | ✓ | ✓ | ✓ |
 | Thêm / sửa sản phẩm, danh mục, giá, nhóm tùy chọn | ✓ | — | — | — |
-| Bật/tắt còn hàng (sản phẩm, size, modifier) | ✓ | ✓ | — | — |
+| Bật/tắt còn hàng (sản phẩm, size, modifier) | ✓ | — | — | — |
 | Archive danh mục | ✓ | — | — | — |
 | Duyệt / từ chối phiên bàn | ✓ | ✓ | — | — |
 | Gửi đơn | ✓ (hộ) | ✓ (hộ) | — | ✓ (phiên của mình) |
@@ -253,7 +253,7 @@ Cấu trúc: Category → Product → ProductVariant (size, giá riêng). Option
 | REQ-PRD-03 | Mỗi sản phẩm có ít nhất một ProductVariant với giá riêng. Sản phẩm không chia size có đúng một variant mặc định | OWNER |
 | REQ-PRD-04 | CRUD OptionGroup **độc lập với sản phẩm**: tên, `is_required`, `min_select`, `max_select`. Gắn một nhóm vào nhiều sản phẩm, có thứ tự hiển thị theo từng sản phẩm. Sửa giá một topping áp dụng cho mọi món dùng nhóm đó | OWNER |
 | REQ-PRD-05 | Mỗi Modifier có `price_delta` là số nguyên VND, cho phép bằng 0 | OWNER |
-| REQ-PRD-06 | STAFF và OWNER bật tắt `is_available` của sản phẩm, **từng size**, hoặc modifier. Món hết hàng hiển thị mờ; hệ thống từ chối đơn chứa nó và báo rõ tên món | OWNER, STAFF |
+| REQ-PRD-06 | OWNER bật tắt `is_available` của sản phẩm, **từng size**, hoặc modifier ngay trên màn Thực đơn. Món hết hàng hiển thị mờ; hệ thống từ chối đơn chứa nó và báo rõ tên món. STAFF chỉ xem thực đơn, không bật tắt (Review 6.12: chủ quán đứng quầy bar nên nắm nguyên vật liệu, nhân viên chạy bàn thì không) | OWNER |
 | REQ-PRD-07 | Chỉ OWNER sửa giá. Mọi thay đổi giá ghi audit log | OWNER |
 | REQ-PRD-08 | Archive ẩn khỏi menu nhưng giữ nguyên hiển thị trên đơn và báo cáo cũ | OWNER |
 | REQ-PRD-09 | Menu khách dạng lưới, nhóm theo danh mục, đúng thứ tự | GUEST |
@@ -917,7 +917,7 @@ Giả định A-02: một sprint = 2 tuần, 1 dev + AI agent.
 | --- | --- | --- | --- |
 | 0 | **Stack staging trên máy dev** (REQ-NFR-42, giới hạn 2 CPU / 4 GB), Cloudflare named tunnel `staging.{domain}`, backup 15 phút lên R2, **bucket R2 riêng tư/công khai** (REQ-NFR-41), git init, `CLAUDE.md` chứa 10 INV, CI, migration tool, skeleton Next.js | Trang trắng chạy trên `staging.{domain}` qua named tunnel; backup đầu tiên có trên R2; khôi phục thử thành công | D-02, D-03 |
 | 1 | Auth (SĐT + password, PIN trên máy tin cậy, `token_version`), RBAC, audit log đa actor, idempotency, settings, rate limit; màn S-01, S-02, O-08, O-09, O-14 | STAFF đăng nhập trên điện thoại; mọi mutation có log; AC-27, AC-38, AC-39 pass | D-04 |
-| 2 | Catalog: category, product, variant, option group dùng chung, modifier, còn hàng theo size | Menu đúng, giá cộng modifier đúng (unit test `lib/domain`) | D-05, D-06, D-07 |
+| 2 | Catalog: category, product, variant, option group dùng chung, modifier, còn hàng theo size; màn O-02…O-05 và **S-18 Thực đơn (xem) cho STAFF** (Review 6.12) | Menu đúng, giá cộng modifier đúng (unit test `lib/domain`) | D-05, D-06, D-07 |
 | 3 | **Mở ca + khóa bán** (REQ-SHF-01…05), bàn, QR, phiên, join code, `payment_code`, bàn Quầy, chuyển bàn, Order, hủy món (kể cả chờ duyệt) | AC-01 (phần snapshot), AC-03, AC-11, AC-12, AC-13, AC-14, AC-23 (phần hủy), AC-26, AC-29 pass | D-08, D-09, D-10 |
 | 4 | Màn bar, kích hoạt thiết bị, SSE qua Cloudflare, âm thanh, wake lock, trạng thái màn bar | AC-18 pass; đơn lên bar < 2 giây; checklist 10.6 đạt trên thiết bị thật | D-16 |
 | 5 | Bill, chọn TM/CK trên điện thoại khách, PaymentRequest, Payment, webhook SePay, bank_transactions, overpayment, unmatched, xác nhận thủ công, hủy bill, hoàn tiền | AC-02, AC-04…AC-07, AC-15, AC-17, AC-19…AC-22, AC-24, AC-25, AC-30…AC-37 pass (phần ghi nhận); **kế hoạch kiểm thử thanh toán L1–L4 đạt** trên staging | D-11, D-12 |

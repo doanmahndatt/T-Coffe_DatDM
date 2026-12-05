@@ -20,10 +20,12 @@
     "@date-fns/tz": "1.5.0",
     "@node-rs/argon2": "2.2.2",
     "@tcoffee/db": "workspace:*",
+    "aws4fetch": "1.0.20",
     "date-fns": "4.4.0",
     "drizzle-orm": "0.45.4",
     "jose": "6.2.17",
     "pino": "10.4.0",
+    "sharp": "0.35.5",
     "zod": "4.6.7"
   },
   "devDependencies": {

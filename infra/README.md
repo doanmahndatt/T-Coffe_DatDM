@@ -21,6 +21,7 @@ Internet ── Cloudflare (DNS, TLS) ── Tunnel ──► cloudflared ──
 | Cloudflare Tunnel (D-03) | Zero Trust → Networks → Tunnels → tạo tunnel `tcoffee-staging`, public hostname `staging.<domain>` → `http://app:3000`. Tunnel `tcoffee-production` (`<domain>`) tạo ở Sprint 7. Copy token của từng tunnel |
 | Cloudflare cache | Cache Rule: **bypass** cho `/api/*` (REQ-NFR-39) |
 | R2 | Bucket **riêng tư** `tcoffee-backups`. Tạo API token R2 quyền Object Read & Write cho bucket này |
+| R2 ảnh món (Sprint 2) | Bucket **công khai** `tcoffee-staging-public` (production: `tcoffee-production-public`, tạo ở Sprint 7). Settings → Public Development URL → Enable, copy URL `https://pub-….r2.dev` vào `R2_PUBLIC_BASE_URL`. Tạo API token **riêng** quyền Object Read & Write, chỉ áp dụng cho bucket này → `R2_MEDIA_ACCESS_KEY_ID`, `R2_MEDIA_SECRET_ACCESS_KEY`. Thiếu biến nào thì stack báo lỗi ngay khi `up` |
 | Khóa mã hóa backup | Trên máy của bạn: `age-keygen -o age-key.txt`. Lấy dòng `public key: age1...` cho `BACKUP_AGE_RECIPIENT` (age ≥ 1.4 tạo khóa hậu lượng tử `age1pq...`, rất dài; image backup dùng age 1.3.2 nên đọc được). Cất `age-key.txt` ở nơi an toàn (password manager + bản in), **không** để trong repo hay trên VPS. Mất khóa = không khôi phục được backup |
 
 ## 2. Giai đoạn A — staging trên máy dev (Sprint 0–6)
@@ -36,7 +37,7 @@ docker compose -p tcoffee-staging --env-file infra/env/staging.env \
 
 - `compose.devhost.yml` giới hạn tổng 2 CPU, app 1,5 GB, db 1 GB để mô phỏng VPS 2 vCPU / 4 GB. Số đo hiệu năng ở giai đoạn này chỉ để phát hiện sớm vấn đề; số chính thức đo lại trên VPS ở Sprint 7.
 - Stack staging (project `tcoffee-staging`) độc lập với DB dev `pnpm db:up` (project `tcoffee-dev`, cổng 5433), hai bên không dùng chung dữ liệu.
-- Kiểm tra: `curl https://staging.<domain>/api/health` → `{"status":"ok","env":"staging",...}`.
+- **Bắt buộc kiểm tra sau mỗi lần `up`:** `curl https://staging.<domain>/api/health` phải trả `"env":"staging"`. Nếu ra `"env":"local"` thì shell đang chạy lệnh có sẵn biến môi trường trùng tên (ví dụ terminal đã nạp `.env` của dev): **Docker Compose ưu tiên biến của shell hơn `--env-file`**, nên stack chạy sai cấu hình và sai cả `AUTH_JWT_SECRET`. Mở terminal mới (hoặc `Remove-Item Env:APP_ENV, Env:AUTH_JWT_SECRET, Env:DATABASE_URL`) rồi chạy lại lệnh `up`.
 - Cập nhật: đặt `APP_VERSION=<git sha>` trong `staging.env`, chạy lại lệnh `up -d --build`.
 
 ## 3. Giai đoạn B, C — VPS (từ Sprint 7)

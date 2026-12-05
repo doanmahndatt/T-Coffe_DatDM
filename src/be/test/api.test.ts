@@ -3,7 +3,6 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { schema } from '@tcoffee/db';
 import {
   configureApi,
   defineRoute,
@@ -11,8 +10,8 @@ import {
   resetLimiters,
   type RouteHandler,
 } from '../src/api';
-import { hashSecret } from '../src/infra/password';
 import { resetDb, testDb } from './db';
+import { Browser, ownerBrowser, readyStaff, seedOwner } from './browser';
 
 let clock = new Date('2026-12-02T03:00:00Z');
 const advance = (ms: number) => (clock = new Date(clock.getTime() + ms));
@@ -27,102 +26,26 @@ beforeEach(async () => {
   await resetDb();
 });
 
-/** One browser on one phone: keeps its cookies like a real one would. */
-class Browser {
-  cookies = new Map<string, string>();
-  constructor(readonly ip = '203.0.113.10') {}
-
-  async call(
-    handler: RouteHandler,
-    opts: {
-      method?: string;
-      body?: unknown;
-      params?: Record<string, string>;
-      query?: string;
-      key?: string | null;
-    } = {},
-  ) {
-    const method = opts.method ?? (opts.body === undefined ? 'GET' : 'POST');
-    const headers = new Headers({ 'cf-connecting-ip': this.ip });
-    if (this.cookies.size)
-      headers.set(
-        'cookie',
-        [...this.cookies].map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('; '),
-      );
-    if (opts.body !== undefined) headers.set('content-type', 'application/json');
-    const key = opts.key === undefined ? (method === 'GET' ? null : randomUUID()) : opts.key;
-    if (key) headers.set('idempotency-key', key);
-    const req = new Request(`http://localhost/api/test${opts.query ?? ''}`, {
-      method,
-      headers,
-      body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
-    });
-    // Like Next.js: params resolves to undefined on routes without dynamic segments.
-    const res = await handler(req, { params: Promise.resolve(opts.params) });
-    for (const c of res.headers.getSetCookie()) {
-      const [pair, ...attrs] = c.split('; ');
-      const [name, value] = [
-        pair!.slice(0, pair!.indexOf('=')),
-        decodeURIComponent(pair!.slice(pair!.indexOf('=') + 1)),
-      ];
-      if (attrs.includes('Max-Age=0')) this.cookies.delete(name);
-      else this.cookies.set(name, value);
-    }
-    const text = await res.text();
-    const json = text ? JSON.parse(text) : null;
-    // REQ-ACC-02: no response ever carries a hash.
-    expect(text).not.toMatch(/argon2|password_?hash|pin_?hash/i);
-    return { status: res.status, json, setCookie: res.headers.getSetCookie() };
-  }
-
-  login(phone: string, password: string) {
-    return this.call(h.login, { body: { phone, password } });
-  }
-}
-
-async function seedOwner(phone = '0900000001') {
-  const { db } = await testDb();
-  const [row] = await db
-    .insert(schema.accounts)
-    .values({
-      phone,
-      fullName: 'Chủ quán',
-      role: 'OWNER',
-      passwordHash: await hashSecret('owner-password'),
-      pinHash: await hashSecret('1111'),
-      mustChangePassword: false,
-    })
-    .returning();
-  return row!;
-}
-
-async function ownerBrowser() {
-  const owner = await seedOwner();
-  const b = new Browser();
-  expect((await b.login(owner.phone, 'owner-password')).status).toBe(200);
-  return { owner, b };
-}
-
-/** OWNER creates STAFF; STAFF logs in on their own phone and finishes first-login setup. */
-async function readyStaff(ownerB: Browser, phone = '0912345678') {
-  const created = await ownerB.call(h.accountsCreate, {
-    body: { phone, fullName: 'Nhân viên A', role: 'STAFF', temporaryPassword: 'temp-pass-1' },
-  });
-  expect(created.status).toBe(201);
-  const phoneB = new Browser('203.0.113.10'); // same shop Wi-Fi, same public IP
-  expect((await phoneB.login(phone, 'temp-pass-1')).json.mustSetup).toBe(true);
-  expect(
-    (await phoneB.call(h.setup, { body: { newPassword: 'staff-password', pin: '2468' } })).status,
-  ).toBe(200);
-  return { id: created.json.account.id as string, b: phoneB };
-}
-
 describe('cookies', () => {
   it('session and device cookies are httpOnly + SameSite=Lax', async () => {
     const owner = await seedOwner();
     const r = await new Browser().login(owner.phone, 'owner-password');
     expect(r.setCookie).toHaveLength(2);
     for (const c of r.setCookie) expect(c).toMatch(/HttpOnly; SameSite=Lax/);
+  });
+
+  it('cookies get Secure whenever the request came over https, whatever APP_ENV says', async () => {
+    const owner = await seedOwner();
+    // Local dev over plain http: no Secure, or the browser would drop the cookie.
+    const plain = await new Browser().login(owner.phone, 'owner-password');
+    for (const c of plain.setCookie) expect(c).not.toMatch(/Secure/);
+    // Behind Cloudflare the hop is https even when APP_ENV was left at local by mistake.
+    const viaCf = await new Browser().call(h.login, {
+      body: { phone: owner.phone, password: 'owner-password' },
+      headers: { 'x-forwarded-proto': 'https' },
+    });
+    expect(viaCf.setCookie).toHaveLength(2);
+    for (const c of viaCf.setCookie) expect(c).toMatch(/; Secure/);
   });
 
   it('a tampered session cookie is 401', async () => {

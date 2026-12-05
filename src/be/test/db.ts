@@ -50,6 +50,8 @@ export async function resetDb(): Promise<void> {
   const { sql } = await testDb();
   await sql.begin(async (tx) => {
     await tx.unsafe('set local session_replication_role = replica');
-    await tx.unsafe('truncate audit_logs, trusted_devices, idempotency_keys, settings, accounts');
+    await tx.unsafe(
+      'truncate audit_logs, trusted_devices, idempotency_keys, settings, product_option_groups, modifiers, option_groups, product_variants, products, categories, accounts',
+    );
   });
 }

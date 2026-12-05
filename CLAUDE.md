@@ -25,6 +25,7 @@ pnpm install
 pnpm db:up && pnpm db:migrate   # PostgreSQL local ở cổng 5433
 pnpm dev                        # http://localhost:3000, /api/health
 pnpm db:create-owner            # tạo OWNER đầu tiên (hỏi tên, SĐT, mật khẩu, PIN; chỉ chạy khi chưa có OWNER)
+pnpm menu:import --url <url> [--dry-run]   # nạp thực đơn ban đầu từ infra/initial-menu, một lần (xem README trong đó)
 pnpm check                      # format + lint + typecheck + test (phải xanh trước khi commit; test tích hợp cần pnpm db:up)
 pnpm db:generate                # sau khi sửa schema; commit cả file migration
 ```

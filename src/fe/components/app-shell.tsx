@@ -9,12 +9,15 @@ import { useSession } from './session';
 
 const OWNER_NAV = [
   { href: '/', label: 'Trang chính' },
+  { href: '/owner/menu', label: 'Thực đơn' },
   { href: '/owner/accounts', label: 'Tài khoản' },
   { href: '/owner/audit', label: 'Nhật ký' },
   { href: '/me', label: 'Của tôi' },
 ];
+/** Sprint 2 (Review 6.12): STAFF only reads the menu. Bàn and Thanh toán arrive in Sprints 3–5. */
 const STAFF_NAV = [
   { href: '/', label: 'Trang chính' },
+  { href: '/menu', label: 'Thực đơn' },
   { href: '/me', label: 'Của tôi' },
 ];
 

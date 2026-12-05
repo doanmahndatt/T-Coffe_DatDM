@@ -15,6 +15,7 @@ pnpm install
 cp .env.example .env
 pnpm db:up && pnpm db:migrate
 pnpm db:create-owner   # tài khoản chủ quán đầu tiên (nhập ẩn mật khẩu, PIN)
+pnpm menu:import --url http://localhost:3000 --dry-run   # nạp thực đơn ban đầu từ infra/initial-menu (một lần; bỏ --dry-run để ghi)
 pnpm dev            # http://localhost:3000 → đăng nhập; /api/health
 pnpm check          # format + lint + typecheck + test (test tích hợp chạy trên DB <tên>_test, cần db:up)
 ```

@@ -16,7 +16,8 @@ const G = 'GUEST';
 export const PERMISSIONS = {
   'menu.view': [O, S, B, G],
   'catalog.manage': [O],
-  'availability.toggle': [O, S],
+  /** REQ-PRD-06: OWNER only — the owner works the bar and knows the stock (Review 6.12). */
+  'availability.toggle': [O],
   'category.archive': [O],
   'session.review': [O, S],
   'order.place': [O, S, G],

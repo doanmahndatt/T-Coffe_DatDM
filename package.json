@@ -17,6 +17,7 @@
     "test": "pnpm -r test",
     "db:up": "docker compose -f infra/compose.dev.yml up -d",
     "db:down": "docker compose -f infra/compose.dev.yml down",
+    "menu:import": "node scripts/import-menu.mjs",
     "db:generate": "pnpm --filter @tcoffee/db generate",
     "db:migrate": "pnpm --filter @tcoffee/db migrate",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",

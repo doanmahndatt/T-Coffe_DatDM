@@ -18,6 +18,12 @@
 * {
   box-sizing: border-box;
 }
+/* §7 of the UIUX checklist: nothing may push the page sideways on a 320 px phone. */
+img,
+table,
+pre {
+  max-width: 100%;
+}
 html {
   -webkit-text-size-adjust: 100%;
 }
@@ -136,6 +142,8 @@ a {
   font-weight: 600;
 }
 .field input,
+.field select,
+.size-row input,
 .filters select,
 .filters input {
   min-height: 48px;
@@ -148,6 +156,29 @@ a {
 }
 .field input[aria-invalid='true'] {
   border: 2px solid var(--danger);
+}
+/* INV-01 price box: the digits take the room, the "đ" sits next to them and never wraps away. */
+.money-input {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.money-input input {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font: inherit;
+  background: var(--surface);
+  color: var(--text);
+  text-align: right;
+}
+.money-input > span {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-weight: 600;
 }
 .hint {
   color: var(--muted);
@@ -331,6 +362,10 @@ a {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
+.topbar > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .topbar .who {
   display: block;
   color: var(--muted);
@@ -402,6 +437,7 @@ a {
 .facts dd {
   margin: 0;
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 .cards {
   list-style: none;
@@ -490,6 +526,9 @@ a {
 .badge-warn {
   color: var(--warn);
 }
+.badge-out {
+  color: var(--danger);
+}
 
 /* Audit */
 .filters {
@@ -501,6 +540,15 @@ a {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
+}
+.filters input,
+.filters select {
+  min-width: 0;
+}
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 .diff {
   width: 100%;
@@ -515,6 +563,7 @@ a {
   padding: 8px;
   border-bottom: 1px solid var(--border);
   vertical-align: top;
+  overflow-wrap: anywhere;
 }
 .diff tr.changed td:last-child {
   font-weight: 700;
@@ -557,6 +606,316 @@ a {
   margin-top: 16px;
 }
 
+/* Catalog (Sprint 2) */
+.subtabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin: 0 0 16px;
+  padding-bottom: 2px;
+}
+.subtab {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.subtab[aria-current='page'] {
+  border: 2px solid var(--brand);
+  color: var(--brand);
+}
+.inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+.inline-form .field {
+  flex: 1 1 160px;
+  margin: 0;
+}
+.inline-form > .btn {
+  flex: 0 0 auto;
+}
+.list-item.static {
+  cursor: default;
+  align-items: center;
+}
+.grow {
+  flex: 1 1 200px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.icon-btn {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.icon-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: 0 0 8px;
+  cursor: pointer;
+}
+.check input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--brand);
+}
+.money {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.error-text {
+  color: var(--danger);
+  font-weight: 600;
+}
+.product-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.product-row.inactive {
+  opacity: 0.7;
+  border-style: dashed;
+}
+.product-main {
+  flex: 1 1 220px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text);
+  text-decoration: none;
+  min-height: 56px;
+}
+.product-main > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.product-main .badge {
+  margin-left: 6px;
+}
+.thumb {
+  flex: 0 0 56px;
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.thumb-empty {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  border: 1px dashed var(--border);
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-align: center;
+}
+.availability {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+.size-switches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.size-chip {
+  min-height: 40px;
+  min-width: 56px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.size-chip.on {
+  color: var(--ok);
+  border-color: var(--ok);
+}
+.size-chip.off {
+  color: var(--danger);
+  border-color: var(--danger);
+  text-decoration: line-through;
+}
+/* Switch: state is also written as text, never colour alone (UI accessibility). */
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+}
+.switch:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.switch-track {
+  position: relative;
+  width: 48px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--muted);
+  transition: background 0.15s;
+}
+.switch-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s;
+}
+.switch.on .switch-track {
+  background: var(--ok);
+}
+.switch.on .switch-thumb {
+  transform: translateX(20px);
+}
+.switch.off {
+  color: var(--danger);
+}
+.size-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.size-row input {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.photo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+.photo {
+  width: 160px;
+  height: 160px;
+  object-fit: cover;
+  border-radius: var(--radius);
+}
+.btn.disabled {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* One save per screen: "Lưu" beside "Lưu trự" / "Vô hiệu", sticky so both stay in reach of the
+   thumb however long the form gets, and the page keeps room for them (Review 6.12). */
+.edit-page {
+  padding-bottom: 8px;
+}
+.form-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  margin: 8px -16px 0;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+.form-actions-hint {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.form-actions-row {
+  display: flex;
+  /* One of the two is destructive, so keep them well apart (UIUX §1.2, §7). */
+  gap: 16px;
+}
+.form-actions-row > .btn {
+  flex: 1 1 0;
+  /* Primary size for both, so the row reads as one block (UIUX §1.2: primary 64 px). */
+  min-height: 64px;
+}
+
+/* O-04 size rows: name and price side by side, actions wrapping underneath on a narrow phone. */
+.size-edit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 12px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.size-edit .field {
+  flex: 1 1 130px;
+  min-width: 0;
+  margin: 0;
+}
+.size-edit .row-actions {
+  flex: 1 1 100%;
+  justify-content: flex-end;
+}
+
+/* S-18 reuses the O-03 product row, so the photo, the name and the prices keep exactly the same
+   proportions on both screens; only the availability switch is replaced by a read-only badge. */
+.product-row > .badge {
+  flex: 0 0 auto;
+  align-self: center;
+}
+/* The name and the "Nên thử" pill sit on their own lines, each only as wide as its text. */
+.product-main > span:last-child {
+  align-items: flex-start;
+}
+/* Stock badge keeps its width next to a long name. */
+.menu-read-row .badge {
+  flex: 0 0 auto;
+}
+
 @media (min-width: 640px) {
   .overlay {
     align-items: center;
@@ -570,5 +929,11 @@ a {
   }
   .filters {
     grid-template-columns: repeat(4, 1fr);
+  }
+  .form-actions-row > .btn {
+    flex: 0 1 220px;
+  }
+  .size-edit .row-actions {
+    flex: 0 0 auto;
   }
 }

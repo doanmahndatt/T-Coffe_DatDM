@@ -27,7 +27,7 @@ Tài liệu thứ ba trong bộ: `AI_Role/claude_RoleBA.md` (soát spec) · `AI_
 
 Ký hiệu: **S-xx** màn hình STAFF · **O-xx** màn hình OWNER · **G-xx** màn hình khách (ngoài phạm vi tài liệu này, liệt kê để hoàn chỉnh bản đồ).
 
-Màn hình theo sprint (SRS 10.4): Sprint 1 — S-01, S-02, O-08, O-09, O-14 · Sprint 2 — O-02…O-05 · Sprint 3 — S-03…S-07, S-13, S-15, O-06, O-07, O-18 · Sprint 4 — S-08, O-25 · Sprint 5 — S-09, S-10, O-15, O-16, O-21, O-22, O-26, O-17 · Sprint 6 — S-14, O-01, O-10…O-13, O-19, O-20, O-23, O-24.
+Màn hình theo sprint (SRS 10.4): Sprint 1 — S-01, S-02, O-08, O-09, O-14 · Sprint 2 — O-02…O-05, S-18 · Sprint 3 — S-03…S-07, S-13, S-15, O-06, O-07, O-18 · Sprint 4 — S-08, O-25 · Sprint 5 — S-09, S-10, O-15, O-16, O-21, O-22, O-26, O-17 · Sprint 6 — S-14, O-01, O-10…O-13, O-19, O-20, O-23, O-24.
 
 ---
 
@@ -223,6 +223,16 @@ Tham chiếu Toast KDS và Oracle MICROS. Màn hình này **không có PIN lock*
 | Điểm dễ sai | **Ticket quá 10 phút phải đổi màu rõ rệt** chứ không chỉ đổi số · món bị hủy hiển thị gạch ngang và không chặn đơn chuyển READY · đơn mới phải nhấp nháy kèm âm thanh · chữ đủ lớn để đọc cách 1 mét · không bao giờ hiện hộp thoại chặn toàn màn · không có thao tác tiền |
 | Gợi ý | Chia cột theo trạng thái (Chờ pha / Đang pha / Xong) giúp dễ đọc hơn một lưới phẳng ở quán nhỏ |
 
+#### S-18 · Thực đơn (xem) **(v1.3, thêm 05/12/2026 theo Review 6.12)**
+
+Màn nhân viên mở để trả lại khách “món này bao nhiêu” và “còn không”. Không sửa được gì.
+
+| Mục | Nội dung |
+| --- | --- |
+| REQ | REQ-PRD-02, REQ-PRD-06 |
+| Thành phần | Nhóm theo danh mục · mỗi món: **ảnh món** (giống O-03 và menu khách), tên, giá từng size, nhãn **Còn hàng / Hết hàng** · danh sách tùy chọn kèm giá cộng thêm và tình trạng · ô tìm theo tên · lọc “chỉ hiện thứ đang hết” |
+| Điểm dễ sai | **Chỉ xem**: không có công tắc còn hàng, không sửa giá, không lối vào O-02…O-05 (REQ-PRD-06 sau Review 6.12: chỉ OWNER bật tắt còn hàng) · món đã lưu trữ không hiện · giá phải đọc được trong một lần nhìn, không tràn ngang trên điện thoại |
+
 ### Nhóm C — Thanh toán
 
 #### S-09 · Hóa đơn
@@ -309,14 +319,14 @@ OWNER dùng được **mọi màn hình STAFF**, cộng thêm các màn dưới 
 | REQ | REQ-PRD-02, REQ-PRD-06, REQ-PRD-08 |
 | --- | --- |
 | Thành phần | Bảng hoặc lưới · lọc theo danh mục và trạng thái · tìm kiếm · **công tắc còn hàng ngay trên dòng** · nhãn đã lưu trữ · nút thêm |
-| Điểm dễ sai | Bật tắt còn hàng phải làm được trong một chạm, không phải mở trang con · sản phẩm đã lưu trữ mặc định ẩn, có bộ lọc riêng để xem |
+| Điểm dễ sai | Bật tắt còn hàng phải làm được trong một chạm, không phải mở trang con · sản phẩm đã lưu trữ mặc định ẩn, có bộ lọc riêng để xem · đây là **nơi duy nhất** bật tắt còn hàng; chỉ OWNER thấy màn này (Review 6.12) |
 
 #### O-04 · Chi tiết sản phẩm
 
 | REQ | REQ-PRD-02, REQ-PRD-03, REQ-PRD-07 |
 | --- | --- |
 | Thành phần | Thông tin cơ bản và ảnh · **bảng biến thể**: tên size và giá, thêm/lưu trữ được · **danh sách nhóm tùy chọn** đã gán · nút lưu trữ |
-| Điểm dễ sai | Không cho lưu khi chưa có ít nhất một biến thể · **đổi giá phải có bước xác nhận nêu rõ đơn cũ không đổi** (INV-02) · ảnh phải có giới hạn dung lượng và nén trước khi tải lên (lưu trên R2, REQ-NFR-41) |
+| Điểm dễ sai | Không cho lưu khi chưa có ít nhất một biến thể · **đổi giá phải có bước xác nhận nêu rõ đơn cũ không đổi** (INV-02) · ảnh phải có giới hạn dung lượng và nén trước khi tải lên (lưu trên R2, REQ-NFR-41) · **một nút "Lưu" cho cả màn, đặt song song "Lưu trữ" ở cuối màn hình**: thông tin, ảnh, size và nhóm tùy chọn lưu cùng một lần trong một transaction, không để mất phần đã sửa (Review 6.12) · còn thay đổi chưa lưu thì phải báo trước khi rời trang · không bật tắt còn hàng ở đây (việc đó ở O-03) |
 
 #### O-05 · Nhóm tùy chọn và modifier
 
@@ -355,7 +365,7 @@ OWNER dùng được **mọi màn hình STAFF**, cộng thêm các màn dưới 
 | REQ | REQ-ACC-01, REQ-ACC-02, REQ-ACC-03, REQ-ACC-06 |
 | --- | --- |
 | Thành phần | Thông tin · chọn vai trò · **đặt lại mật khẩu** (OWNER nhập mật khẩu tạm; người dùng phải đổi ở lần đăng nhập sau) · **đặt lại PIN** (xóa PIN cũ; người dùng tự đặt PIN mới) · **"Đăng xuất mọi thiết bị"** · công tắc hoạt động **(v1.3)** |
-| Điểm dễ sai | Không bao giờ hiển thị mật khẩu hay PIN · đổi vai trò phải xác nhận vì ảnh hưởng quyền chạm tiền · đặt lại mật khẩu, vô hiệu, đăng xuất mọi thiết bị đều làm máy đó **mất đăng nhập ngay và mất quyền đăng nhập PIN** |
+| Điểm dễ sai | Không bao giờ hiển thị mật khẩu hay PIN · đổi vai trò phải xác nhận vì ảnh hưởng quyền chạm tiền · đặt lại mật khẩu, vô hiệu, đăng xuất mọi thiết bị đều làm máy đó **mất đăng nhập ngay và mất quyền đăng nhập PIN** · **nút "Lưu" đặt song song "Vô hiệu" ở cuối màn hình** để chủ quán không tưởng đã lưu khi chưa lưu (Review 6.12) |
 
 #### O-14 · Nhật ký thao tác
 

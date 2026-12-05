@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { OwnerOnly } from '@/components/app-shell';
 import { useSession } from '@/components/session';
 import { Button, Confirm, ErrorBox, Field, Loading, Notice, PasswordField } from '@/components/ui';
@@ -32,17 +32,23 @@ function AccountDetail() {
   const [account, setAccount] = useState<Account | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [pending, setPending] = useState<{ action: Action; key: string } | null>(null);
+  const [info, setInfo] = useState({ fullName: '', phone: '' });
   const [busy, setBusy] = useState(false);
+  const [infoBusy, setInfoBusy] = useState(false);
   const [msg, setMsg] = useState<{ kind: 'error' | 'success'; text: string } | null>(null);
 
+  const apply = useCallback((a: Account) => {
+    setAccount(a);
+    setInfo({ fullName: a.fullName, phone: a.phone });
+  }, []);
   const load = useCallback(async () => {
     setLoadError(null);
     try {
-      setAccount((await api<{ account: Account }>(`/api/accounts/${id}`)).account);
+      apply((await api<{ account: Account }>(`/api/accounts/${id}`)).account);
     } catch (err) {
       setLoadError(errorMessage(err));
     }
-  }, [id]);
+  }, [id, apply]);
   useEffect(() => {
     void load();
   }, [load]);
@@ -54,6 +60,25 @@ function AccountDetail() {
   const ask = (action: Action) => {
     setMsg(null);
     setPending({ action, key: newKey() });
+  };
+
+  const infoDirty = info.fullName !== account.fullName || info.phone !== account.phone;
+  const saveInfo = async () => {
+    setInfoBusy(true);
+    setMsg(null);
+    try {
+      const r = await api<{ account: Account }>(`/api/accounts/${account.id}`, {
+        method: 'PATCH',
+        body: info,
+        idempotencyKey: newKey(),
+      });
+      apply(r.account);
+      setMsg({ kind: 'success', text: 'Đã lưu thông tin tài khoản.' });
+    } catch (err) {
+      setMsg({ kind: 'error', text: errorMessage(err) });
+    } finally {
+      setInfoBusy(false);
+    }
   };
 
   const run = async () => {
@@ -89,7 +114,7 @@ function AccountDetail() {
         window.location.assign('/login');
         return;
       }
-      setAccount(r.account);
+      apply(r.account);
       setMsg({ kind: 'success', text: DONE[action.kind] });
     } catch (err) {
       setPending(null);
@@ -124,7 +149,21 @@ function AccountDetail() {
         <dd>{account.hasPin ? 'Đã đặt' : 'Chưa đặt'}</dd>
       </dl>
 
-      <EditInfo account={account} onSaved={(a) => setAccount(a)} />
+      <div className="panel">
+        <h2>Thông tin</h2>
+        <Field
+          label="Họ tên"
+          value={info.fullName}
+          onChange={(e) => setInfo({ ...info, fullName: e.target.value })}
+        />
+        <Field
+          label="Số điện thoại"
+          type="tel"
+          inputMode="numeric"
+          value={info.phone}
+          onChange={(e) => setInfo({ ...info, phone: e.target.value })}
+        />
+      </div>
 
       <div className="panel">
         <h2>Vai trò</h2>
@@ -159,17 +198,41 @@ function AccountDetail() {
         </div>
       </div>
 
-      <div className="panel danger-zone">
-        <h2>Trạng thái</h2>
-        {account.isActive ? (
-          <Button variant="danger" onClick={() => ask({ kind: 'active', isActive: false })} writes>
-            Vô hiệu tài khoản
+      {/* One save for the info above, next to the account's on/off switch (Review 6.12). */}
+      <div className="form-actions">
+        <p className="form-actions-hint" aria-live="polite">
+          {infoDirty ? 'Có thay đổi chưa lưu' : 'Đã lưu mọi thay đổi'}
+        </p>
+        <div className="form-actions-row">
+          <Button
+            variant="primary"
+            busy={infoBusy}
+            disabled={!infoDirty || busy}
+            onClick={() => void saveInfo()}
+            writes
+          >
+            Lưu
           </Button>
-        ) : (
-          <Button variant="primary" onClick={() => ask({ kind: 'active', isActive: true })} writes>
-            Kích hoạt lại
-          </Button>
-        )}
+          {account.isActive ? (
+            <Button
+              variant="danger"
+              disabled={infoBusy}
+              onClick={() => ask({ kind: 'active', isActive: false })}
+              writes
+            >
+              Vô hiệu
+            </Button>
+          ) : (
+            <Button
+              variant="secondary"
+              disabled={infoBusy}
+              onClick={() => ask({ kind: 'active', isActive: true })}
+              writes
+            >
+              Kích hoạt lại
+            </Button>
+          )}
+        </div>
       </div>
 
       {pending ? (
@@ -258,51 +321,6 @@ function consequence(a: Action, account: Account, self: boolean): ReactNode {
         </p>
       );
   }
-}
-
-function EditInfo({ account, onSaved }: { account: Account; onSaved: (a: Account) => void }) {
-  const [fullName, setFullName] = useState(account.fullName);
-  const [phone, setPhone] = useState(account.phone);
-  const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<{ kind: 'error' | 'success'; text: string } | null>(null);
-  const changed = fullName !== account.fullName || phone !== account.phone;
-
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    setBusy(true);
-    setMsg(null);
-    try {
-      const r = await api<{ account: Account }>(`/api/accounts/${account.id}`, {
-        method: 'PATCH',
-        body: { fullName, phone },
-        idempotencyKey: newKey(),
-      });
-      onSaved(r.account);
-      setMsg({ kind: 'success', text: 'Đã lưu.' });
-    } catch (err) {
-      setMsg({ kind: 'error', text: errorMessage(err) });
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <form className="panel" onSubmit={submit} noValidate>
-      <h2>Thông tin</h2>
-      <Field label="Họ tên" value={fullName} onChange={(e) => setFullName(e.target.value)} />
-      <Field
-        label="Số điện thoại"
-        type="tel"
-        inputMode="numeric"
-        value={phone}
-        onChange={(e) => setPhone(e.target.value)}
-      />
-      {msg ? <Notice kind={msg.kind}>{msg.text}</Notice> : null}
-      <Button type="submit" variant="primary" busy={busy} disabled={!changed} writes>
-        Lưu thông tin
-      </Button>
-    </form>
-  );
 }
 
 function ResetPassword({ onSubmit }: { onSubmit: (pw: string) => void }) {

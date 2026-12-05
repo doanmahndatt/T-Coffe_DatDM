@@ -51,6 +51,9 @@ export interface ApiResult {
   /** New session to put in the cookie, or 'clear' to log out. */
   session?: SessionClaims | 'clear';
   deviceToken?: string;
+  /** Binary response (local media driver) instead of JSON. */
+  raw?: Uint8Array;
+  contentType?: string;
 }
 
 export interface BaseRequest {
@@ -73,6 +76,8 @@ export interface AccountRequest extends BaseRequest {
 interface CommonOptions {
   /** Requests that do not count as user activity (future SSE/polling) must not postpone the PIN lock. */
   passive?: boolean;
+  /** The handler reads the request body itself (binary uploads); no JSON parsing. */
+  rawBody?: boolean;
 }
 
 interface PublicOptions extends CommonOptions {
@@ -120,27 +125,31 @@ async function parseBody(request: Request): Promise<Record<string, unknown>> {
   return parsed as Record<string, unknown>;
 }
 
-async function toResponse(result: ApiResult, now: Date): Promise<Response> {
+async function toResponse(req: Request, result: ApiResult, now: Date): Promise<Response> {
   const headers = new Headers(jsonHeaders);
-  if (result.session === 'clear') headers.append('Set-Cookie', clearSessionCookie());
+  if (result.session === 'clear') headers.append('Set-Cookie', clearSessionCookie(req));
   else if (result.session)
     headers.append(
       'Set-Cookie',
-      sessionCookie(await signSession(result.session), result.session, now),
+      sessionCookie(req, await signSession(result.session), result.session, now),
     );
-  if (result.deviceToken) headers.append('Set-Cookie', deviceCookie(result.deviceToken));
+  if (result.deviceToken) headers.append('Set-Cookie', deviceCookie(req, result.deviceToken));
   const status = result.status ?? 200;
+  if (result.raw) {
+    headers.set('Content-Type', result.contentType ?? 'application/octet-stream');
+    return new Response(result.raw as Uint8Array<ArrayBuffer>, { status, headers });
+  }
   return new Response(status === 204 ? null : JSON.stringify(result.body ?? null), {
     status,
     headers,
   });
 }
 
-function errorResponse(err: unknown, requestPath: string): Response {
+function errorResponse(req: Request, err: unknown, requestPath: string): Response {
   if (err instanceof AppError) {
     const headers = new Headers(jsonHeaders);
     if (err.code === 'UNAUTHENTICATED' || err.code === 'PASSWORD_REQUIRED')
-      headers.append('Set-Cookie', clearSessionCookie());
+      headers.append('Set-Cookie', clearSessionCookie(req));
     if (typeof err.details.retryAfterSec === 'number')
       headers.set('Retry-After', String(err.details.retryAfterSec));
     return new Response(JSON.stringify(err.toBody()), { status: err.status, headers });
@@ -208,7 +217,7 @@ export function defineRoute(
     try {
       if (options.auth === 'none') {
         rateLimit(options.loginLimit ? limiters.loginPerIp : limiters.anonymousPerIp, ip, now);
-        const body = await parseBody(request);
+        const body = options.rawBody ? {} : await parseBody(request);
         const r: BaseRequest = {
           request,
           ctx,
@@ -217,7 +226,11 @@ export function defineRoute(
           body,
           idempotent: idempotentFor(request, ctx, `ip:${ip}`, body),
         };
-        return await toResponse(await (handler as (r: BaseRequest) => Promise<ApiResult>)(r), now);
+        return await toResponse(
+          request,
+          await (handler as (r: BaseRequest) => Promise<ApiResult>)(r),
+          now,
+        );
       }
 
       const token = readCookie(request, SESSION_COOKIE);
@@ -238,7 +251,7 @@ export function defineRoute(
       if (locked && options.pinGuard) {
         throw new AppError('PIN_REQUIRED', 'Đã lâu không thao tác. Nhập PIN để tiếp tục.');
       }
-      const body = await parseBody(request);
+      const body = options.rawBody ? {} : await parseBody(request);
       const r: AccountRequest = {
         request,
         ctx,
@@ -255,9 +268,9 @@ export function defineRoute(
       if (result.session === undefined && !options.passive && !locked) {
         result.session = { ...claims, la: now.getTime() };
       }
-      return await toResponse(result, now);
+      return await toResponse(request, result, now);
     } catch (err) {
-      return errorResponse(err, path);
+      return errorResponse(request, err, path);
     }
   };
 }

@@ -42,6 +42,12 @@ services:
       APP_VERSION: ${APP_VERSION:-dev}
       LOG_LEVEL: ${LOG_LEVEL:-info}
       AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:?}
+      # Menu photos (REQ-NFR-41): public bucket per stack, token limited to that bucket.
+      R2_ACCOUNT_ID: ${R2_ACCOUNT_ID:?}
+      R2_PUBLIC_BUCKET: ${R2_PUBLIC_BUCKET:?}
+      R2_PUBLIC_BASE_URL: ${R2_PUBLIC_BASE_URL:?}
+      R2_MEDIA_ACCESS_KEY_ID: ${R2_MEDIA_ACCESS_KEY_ID:?}
+      R2_MEDIA_SECRET_ACCESS_KEY: ${R2_MEDIA_SECRET_ACCESS_KEY:?}
       TZ: UTC
       DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
     depends_on:

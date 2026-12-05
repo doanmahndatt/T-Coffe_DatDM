@@ -19,6 +19,16 @@ infra/env/*.env
 *.age
 age-key*.txt
 
+# Shop's real menu, prices and photos stay on the PO's machine (repo is public).
+# Only the README and the fake sample in mau/ are committed.
+infra/initial-menu/menu-items/*
+infra/initial-menu/pic-items/*
+!infra/initial-menu/menu-items/.gitkeep
+!infra/initial-menu/pic-items/.gitkeep
+
+# Local dev media (menu photos when R2 is not configured)
+.data/
+
 # Local tooling (third-party agent skills, not part of the product)
 skills/
 
